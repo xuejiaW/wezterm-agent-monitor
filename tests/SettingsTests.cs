@@ -7,6 +7,25 @@ internal static class SettingsTests
         var directory = Directory.CreateTempSubdirectory("wezterm-settings-");
         try
         {
+            var previous = System.Globalization.CultureInfo.CurrentUICulture;
+            try
+            {
+                foreach (var (locale, expected) in new[] { ("zh-CN", "设置"), ("en-US", "Settings"), ("fr-FR", "Settings") })
+                {
+                    System.Globalization.CultureInfo.CurrentUICulture = new(locale);
+                    UiText.SetLanguage(AppLanguage.System);
+                    Check(UiText.Settings == expected, $"system language and fallback ({locale})");
+                }
+                UiText.SetLanguage(AppLanguage.Chinese);
+                Check(UiText.Settings == "设置", "explicit Chinese overrides system");
+                UiText.SetLanguage(AppLanguage.English);
+                Check(UiText.Settings == "Settings", "explicit English overrides system");
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = previous;
+                UiText.SetLanguage(AppLanguage.System);
+            }
             var path = Path.Combine(directory.FullName, "settings.json");
             var service = new SettingsService(directory.FullName);
             var defaults = new AppSettings();

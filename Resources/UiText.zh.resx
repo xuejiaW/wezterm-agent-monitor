@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>WezTerm AI Agent 监视器</value></data>
+  <data name="AuthorizeAccessibility" xml:space="preserve"><value>授权辅助功能…</value></data>
+  <data name="AccessibilityRequired" xml:space="preserve"><value>启用「辅助功能」可直接检测每个 WezTerm 窗口是否最小化。</value></data>
+  <data name="ResetPosition" xml:space="preserve"><value>恢复左上角</value></data>
+  <data name="Exit" xml:space="preserve"><value>退出</value></data>
+  <data name="AwaitingStatus" xml:space="preserve"><value>等待 WezTerm 状态</value></data>
+  <data name="StatusOutdated" xml:space="preserve"><value>状态未更新</value></data>
+  <data name="AgentNotDetected" xml:space="preserve"><value>未检测到 Agent</value></data>
+  <data name="Terminal" xml:space="preserve"><value>终端</value></data>
+  <data name="Working" xml:space="preserve"><value>工作中</value></data>
+  <data name="Idle" xml:space="preserve"><value>空闲</value></data>
+  <data name="Waiting" xml:space="preserve"><value>等待输入</value></data>
+  <data name="UpdateBridge" xml:space="preserve"><value>请更新 bridge.lua 并重新加载配置</value></data>
+  <data name="InstanceUnavailable" xml:space="preserve"><value>WezTerm 实例未响应或已退出</value></data>
+  <data name="WindowClosed" xml:space="preserve"><value>目标窗口已关闭</value></data>
+  <data name="TabClosed" xml:space="preserve"><value>目标标签页已关闭或移走</value></data>
+  <data name="PaneClosed" xml:space="preserve"><value>目标分屏已关闭或移走</value></data>
+  <data name="FocusFailed" xml:space="preserve"><value>无法将目标窗口切换到前台</value></data>
+  <data name="RequestFailed" xml:space="preserve"><value>无法发送跳转请求</value></data>
+  <data name="Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>WezTerm Agent Monitor 设置</value></data>
+  <data name="Language" xml:space="preserve"><value>界面语言</value></data>
+  <data name="FollowSystem" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="Interaction" xml:space="preserve"><value>交互</value></data>
+  <data name="EnableClick" xml:space="preserve"><value>启用点击跳转</value></data>
+  <data name="Modifier" xml:space="preserve"><value>跳转组合键</value></data>
+  <data name="NoModifier" xml:space="preserve"><value>无（直接单击）</value></data>
+  <data name="DragHint" xml:space="preserve"><value>拖动悬浮栏的任意位置即可移动。</value></data>
+  <data name="ClickHint" xml:space="preserve"><value>{0}单击标签或状态点即可跳转。</value></data>
+  <data name="TabHint" xml:space="preserve"><value>{0}单击切换标签</value></data>
+  <data name="PaneHint" xml:space="preserve"><value>{0}单击切换分屏</value></data>
+  <data name="Display" xml:space="preserve"><value>显示</value></data>
+  <data name="Visibility" xml:space="preserve"><value>悬浮栏显示方式</value></data>
+  <data name="Automatic" xml:space="preserve"><value>自动</value></data>
+  <data name="Always" xml:space="preserve"><value>始终显示</value></data>
+  <data name="Hidden" xml:space="preserve"><value>始终隐藏</value></data>
+  <data name="AutoHint" xml:space="preserve"><value>WezTerm 被遮挡或最小化时显示。</value></data>
+  <data name="HiddenHint" xml:space="preserve"><value>可在系统托盘或菜单栏中重新打开设置。</value></data>
+  <data name="Opacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="ShowEmpty" xml:space="preserve"><value>显示未检测到 Agent 的标签</value></data>
+  <data name="Defaults" xml:space="preserve"><value>恢复默认设置</value></data>
+  <data name="Done" xml:space="preserve"><value>完成</value></data>
+  <data name="InvalidSettings" xml:space="preserve"><value>settings.json 格式或取值有误。已保留原设置，请修正文件或恢复默认设置。</value></data>
+  <data name="AccessError" xml:space="preserve"><value>无法读写 settings.json，请检查文件权限。</value></data>
+  <data name="NoAgents" xml:space="preserve"><value>没有检测到 Agent</value></data>
+</root>

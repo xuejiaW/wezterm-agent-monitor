@@ -1,0 +1,95 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="WezTermAgentMonitor.SettingsWindow"
+        Width="500" SizeToContent="Height" CanResize="False" MaxHeight="680"
+        WindowStartupLocation="CenterScreen" Background="#191D25"
+        Icon="/Assets/terminal.png">
+    <Window.Styles>
+        <Style Selector="TextBlock.label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="#EBEFF6" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#B3D6FF" />
+            <Setter Property="Margin" Value="2,4,0,0" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#B5C0D0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.group">
+            <Setter Property="Background" Value="#252B36" />
+            <Setter Property="BorderBrush" Value="#38404D" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="16,12" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="Width" Value="172" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="ToggleSwitch">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="OffContent" Value="" />
+            <Setter Property="OnContent" Value="" />
+        </Style>
+    </Window.Styles>
+    <DockPanel Margin="22,18">
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,18,0,0">
+            <Button Name="DefaultsButton" Click="RestoreDefaults" Background="Transparent" />
+            <Button Name="DoneButton" Grid.Column="1" Classes="accent" MinWidth="96"
+                    HorizontalContentAlignment="Center" Click="Done" IsDefault="True" />
+        </Grid>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10">
+                <TextBlock Name="ErrorText" TextWrapping="Wrap" Foreground="#FFBF80" />
+                <StackPanel Name="Fields" Spacing="10">
+                    <Border Classes="group">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Name="LanguageLabel" Classes="label" />
+                            <ComboBox Name="Languages" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Name="InteractionHeader" Classes="heading" />
+                    <Border Classes="group">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="ClickLabel" Classes="label" />
+                                <ToggleSwitch Name="EnableClick" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
+                            </Grid>
+                            <Grid Name="ModifierRow" ColumnDefinitions="*,Auto">
+                                <TextBlock Name="ModifierLabel" Classes="label" />
+                                <ComboBox Name="Modifiers" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                            </Grid>
+                            <TextBlock Name="InteractionHint" Classes="hint" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Name="DisplayHeader" Classes="heading" />
+                    <Border Classes="group">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="VisibilityLabel" Classes="label" />
+                                <ComboBox Name="VisibilityModes" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                            </Grid>
+                            <TextBlock Name="VisibilityHint" Classes="hint" />
+                            <Grid ColumnDefinitions="*,152,48">
+                                <TextBlock Name="OpacityLabel" Classes="label" />
+                                <Slider Name="OpacitySlider" Grid.Column="1" Minimum="20" Maximum="100"
+                                        TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OpacityChanged" />
+                                <TextBlock Name="OpacityValue" Classes="label" Grid.Column="2" HorizontalAlignment="Right" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="ShowEmptyLabel" Classes="label" />
+                                <ToggleSwitch Name="ShowEmpty" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

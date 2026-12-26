@@ -10,9 +10,17 @@ public partial class App : Application
 {
     private readonly IDesktopPlatform _platform;
 
+    internal SettingsService Settings { get; }
+
     public App() : this(Program.Platform) { }
 
-    internal App(IDesktopPlatform platform) => _platform = platform;
+    internal App(IDesktopPlatform platform)
+    {
+        _platform = platform;
+        Settings = new SettingsService(platform.DataDirectory);
+        UiText.SetLanguage(Settings.Current.Language);
+        Settings.Changed += () => UiText.SetLanguage(Settings.Current.Language);
+    }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -20,11 +28,15 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var window = new MainWindow(_platform);
+            var window = new MainWindow(_platform, Settings);
             var menu = new NativeMenu();
+            var preferences = new NativeMenuItem(UiText.Settings);
+            preferences.Click += (_, _) => window.ShowSettings();
+            menu.Add(preferences);
+            NativeMenuItem? accessibility = null;
             if (_platform.Accessibility is { } settings)
             {
-                var accessibility = new NativeMenuItem(UiText.AuthorizeAccessibility)
+                accessibility = new NativeMenuItem(UiText.AuthorizeAccessibility)
                 {
                     IsVisible = !settings.HasAccess()
                 };
@@ -49,6 +61,16 @@ public partial class App : Application
                 Menu = menu,
                 IsVisible = true
             };
+            Settings.Changed += () =>
+            {
+                preferences.Header = UiText.Settings;
+                if (accessibility != null) accessibility.Header = UiText.AuthorizeAccessibility;
+                reset.Header = UiText.ResetPosition;
+                quit.Header = UiText.Exit;
+                tray.ToolTipText = UiText.AppTitle;
+            };
+            if (desktop.Args?.Contains("--settings") == true)
+                Avalonia.Threading.Dispatcher.UIThread.Post(window.ShowSettings);
             desktop.Exit += (_, _) =>
             {
                 window.Dispose();

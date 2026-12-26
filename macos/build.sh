@@ -14,7 +14,7 @@ fi
 
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$install_dir"
 cp "$source_dir/macos/Info.plist" "$app/Contents/Info.plist"
-cp -R "$source_dir/macos/zh-Hans.lproj" "$app/Contents/Resources/"
+cp -R "$source_dir/macos/en.lproj" "$source_dir/macos/zh-Hans.lproj" "$app/Contents/Resources/"
 dotnet publish "$source_dir/WezTermAgentMonitor.csproj" -c Release -r osx-arm64 --self-contained true \
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None \
     --artifacts-path "$build_dir/artifacts" \

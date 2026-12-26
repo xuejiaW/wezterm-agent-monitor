@@ -5,7 +5,7 @@
     <key>CFBundleDisplayName</key>
     <string>WezTerm Agent Monitor</string>
     <key>CFBundleDevelopmentRegion</key>
-    <string>zh-Hans</string>
+    <string>en</string>
     <key>CFBundleName</key>
     <string>WezTermAgentMonitor</string>
     <key>CFBundleExecutable</key>

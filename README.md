@@ -4,7 +4,7 @@ See which AI agents in WezTerm need your input while you work in another app.
 A floating bar appears when WezTerm is covered or minimized and hides
 when the terminal is visible again.
 
-[中文说明](docs/中文说明.md) · [License](LICENSE)
+[ä¸­æ–‡è¯´æ˜Ž](docs/ä¸­æ–‡è¯´æ˜Ž.md) Â· [License](LICENSE)
 
 Independent desktop companion for [WezTerm](https://wezterm.org/) and
 [WezTerm Agent Deck](https://github.com/Eric162/wezterm-agent-deck)
@@ -19,20 +19,29 @@ on Windows and macOS.
 | Yellow | Waiting for input |
 | Gray | Last update expired |
 
-Drag the bar to move it. The app remembers its position. Use the system
-tray on Windows or the menu bar on macOS to reset it to the top left.
+Hold **Ctrl** on Windows or **Command** on macOS and click a tab number or title to return to its active pane. Click a status dot with the same modifier to focus that pane, even in another WezTerm workspace. An empty placeholder selects the tab. Drag anywhere on the bar to move it. The app remembers its position.
+
+## Settings
+
+Right-click the bar or use the system tray (Windows) or menu bar (macOS) to open **Settings**. Changes apply immediately.
+
+- Choose the system language (Chinese for Chinese locales, English otherwise), Chinese or English.
+- Disable click navigation or choose Ctrl/Command, Alt/Option, Shift or None for a plain click. Hold the chosen key from press through release. Dragging cancels navigation.
+- Choose Automatic, Always or Never, adjust opacity from 20% to 100%, and filter out tabs without agents. If hidden, reopen Settings from the tray or menu bar.
+
+The editor and the bar share `settings.json` under `%LOCALAPPDATA%\WezTermStatusFloat` on Windows or `~/Library/Application Support/WezTermStatusFloat` on macOS. You can edit it while the app runs. The last valid configuration stays active if an edit is invalid. Restore defaults leaves the saved position intact.
 
 ## Get started
 
 1. Download the artifact for Windows x64 or Apple Silicon (`osx-arm64`) from the latest successful [desktop build](https://github.com/xuejiaW/wezterm-agent-monitor/actions/workflows/build.yml). Sign in to GitHub and extract both ZIP layers.
 2. Configure the [Lua bridge](wezterm/README.md) in your existing WezTerm Agent Deck setup. Tab titles and agent states stay on your computer.
-3. Start `WezTermAgentMonitor.exe` or `WezTermAgentMonitor.app`. Mac builds require Apple Silicon and macOS 15 or later. Mac builds are ad hoc signed and have no Apple notarization. The interface is in Chinese.
+3. Start `WezTermAgentMonitor.exe` or `WezTermAgentMonitor.app`. Mac builds require Apple Silicon and macOS 15 or later. Mac builds are ad hoc signed and have no Apple notarization.
 
-Existing bridges keep working because the app still uses the original `WezTermStatusFloat` data directory. Quit the old app before starting the new one.
+For click navigation, replace `bridge.lua` and reload every WezTerm instance. Older bridges still display status. Quit the old app before starting the new one.
 
 ## Build with .NET 10 SDK
 
-Run `dotnet run --project tests/CoverageTests.csproj -c Release` to test window visibility and status snapshots.
+Run `dotnet run --project tests/CoverageTests.csproj -c Release` to test window visibility, status snapshots, settings and click navigation.
 
 On Windows, run the following command from the repository root.
 

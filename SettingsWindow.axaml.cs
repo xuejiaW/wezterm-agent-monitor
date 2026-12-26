@@ -1,0 +1,101 @@
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
+
+namespace WezTermAgentMonitor;
+
+public partial class SettingsWindow : Window
+{
+    private readonly SettingsService _settings;
+    private bool _loading = true;
+    private AppLanguage? _language;
+
+    public SettingsWindow()
+    {
+        _settings = ((App)Avalonia.Application.Current!).Settings;
+        InitializeComponent();
+        _settings.Changed += Render;
+        Closed += (_, _) => _settings.Changed -= Render;
+        Render();
+    }
+
+    private void Localize()
+    {
+        Title = UiText.SettingsTitle;
+        LanguageLabel.Text = UiText.Language;
+        Languages.ItemsSource = new[] { UiText.FollowSystem, "中文", "English" };
+        InteractionHeader.Text = UiText.Interaction;
+        ClickLabel.Text = UiText.EnableClick;
+        ModifierLabel.Text = UiText.Modifier;
+        Modifiers.ItemsSource = Enum.GetValues<ClickModifier>().Select(UiText.ModifierName).ToArray();
+        DisplayHeader.Text = UiText.Display;
+        VisibilityLabel.Text = UiText.Visibility;
+        VisibilityModes.ItemsSource = new[] { UiText.Automatic, UiText.Always, UiText.Hidden };
+        OpacityLabel.Text = UiText.Opacity;
+        ShowEmptyLabel.Text = UiText.ShowEmpty;
+        DefaultsButton.Content = UiText.Defaults;
+        DoneButton.Content = UiText.Done;
+    }
+
+    private void Render()
+    {
+        _loading = true;
+        var settings = _settings.Current;
+        if (_language != settings.Language)
+        {
+            _language = settings.Language;
+            Localize();
+        }
+
+        Languages.SelectedIndex = (int)settings.Language;
+        var interaction = settings.Interaction;
+        EnableClick.IsChecked = interaction.ClickToActivate;
+        ModifierRow.IsEnabled = interaction.ClickToActivate;
+        ModifierRow.Opacity = interaction.ClickToActivate ? 1 : 0.5;
+        Modifiers.SelectedIndex = (int)interaction.Modifier;
+        InteractionHint.Text = interaction.ClickToActivate
+            ? UiText.Gesture(UiText.ClickHint, interaction.Modifier) + " " + UiText.DragHint
+            : UiText.DragHint;
+
+        var appearance = settings.Appearance;
+        VisibilityModes.SelectedIndex = (int)appearance.Visibility;
+        VisibilityHint.IsVisible = appearance.Visibility != BarVisibility.Always;
+        VisibilityHint.Text = appearance.Visibility == BarVisibility.Hidden ? UiText.HiddenHint : UiText.AutoHint;
+        OpacitySlider.Value = Math.Round(appearance.Opacity * 100);
+        OpacityValue.Text = $"{OpacitySlider.Value:0}%";
+        ShowEmpty.IsChecked = appearance.ShowTabsWithoutAgents;
+        ErrorText.IsVisible = _settings.Error != SettingsError.None;
+        ErrorText.Text = _settings.Error == SettingsError.Invalid ? UiText.InvalidSettings : UiText.AccessError;
+        Fields.IsEnabled = _settings.Error != SettingsError.Invalid;
+        _loading = false;
+    }
+
+    private void ChoiceChanged(object? sender, SelectionChangedEventArgs e) => Save();
+    private void ToggleChanged(object? sender, RoutedEventArgs e) => Save();
+    private void OpacityChanged(object? sender, RangeBaseValueChangedEventArgs e) => Save();
+
+    private void Save()
+    {
+        if (_loading || Languages.SelectedIndex < 0 || Modifiers.SelectedIndex < 0 ||
+            VisibilityModes.SelectedIndex < 0) return;
+        _settings.Save(new AppSettings
+        {
+            Language = (AppLanguage)Languages.SelectedIndex,
+            Interaction = new InteractionSettings
+            {
+                ClickToActivate = EnableClick.IsChecked == true,
+                Modifier = (ClickModifier)Modifiers.SelectedIndex
+            },
+            Appearance = new AppearanceSettings
+            {
+                Visibility = (BarVisibility)VisibilityModes.SelectedIndex,
+                Opacity = Math.Round(OpacitySlider.Value) / 100,
+                ShowTabsWithoutAgents = ShowEmpty.IsChecked == true
+            }
+        });
+        if (_settings.Error != SettingsError.None) Render();
+    }
+
+    private void RestoreDefaults(object? sender, RoutedEventArgs e) => _settings.Save(new AppSettings());
+    private void Done(object? sender, RoutedEventArgs e) => Close();
+}

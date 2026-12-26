@@ -8,6 +8,9 @@
   <ItemGroup>
     <Compile Include="../CoverageEvaluator.cs" Link="CoverageEvaluator.cs" />
     <Compile Include="../Platform/WindowsCoverageMonitor.cs" Link="WindowsCoverageMonitor.cs" />
+    <Compile Include="../UiText.cs" Link="UiText.cs" />
+    <EmbeddedResource Include="../Resources/UiText.resx" LogicalName="WezTermAgentMonitor.Resources.UiText.resources" />
+    <EmbeddedResource Include="../Resources/UiText.zh.resx" LogicalName="WezTermAgentMonitor.Resources.UiText.zh.resources" />
     <Compile Include="../AppSettings.cs" Link="AppSettings.cs" />
     <Compile Include="../SettingsService.cs" Link="SettingsService.cs" />
     <Compile Include="../ActivationService.cs" Link="ActivationService.cs" />

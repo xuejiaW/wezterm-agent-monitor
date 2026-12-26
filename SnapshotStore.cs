@@ -29,8 +29,9 @@ internal sealed class PaneSnapshot
     [JsonPropertyName("color")] public string Color { get; set; } = "#5c6370";
 }
 
-internal sealed record DisplayDot(string Color, string Label);
-internal sealed record DisplayTab(string IndexLabel, string Title, IReadOnlyList<DisplayDot> Dots);
+internal sealed record DisplayDot(string Color, string Label, int? PaneId);
+internal sealed record DisplayTab(string IndexLabel, string Title, IReadOnlyList<DisplayDot> Dots,
+    ActivationTarget Target, bool Stale, string Hint);
 
 internal sealed class SnapshotStore(string dataDirectory)
 {

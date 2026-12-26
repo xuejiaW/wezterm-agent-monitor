@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Avalonia.Controls;
+using Avalonia.Input;
+using System.Runtime.InteropServices;
 
 namespace WezTermAgentMonitor;
 
@@ -11,6 +13,9 @@ internal interface IDesktopPlatform
     IDisposable? TryAcquireInstance();
     bool ShouldShow(bool hasFreshWezTermTabs);
     void ConfigurePanel(Window window) { }
+    KeyModifiers HoverModifiers();
+    Action<int>? ActivateApplication => null;
+    Task<bool> VerifyFocusAsync(int pid, CancellationToken cancellation);
 }
 
 internal sealed record AccessibilitySettings(Func<bool> HasAccess, Action Open);
@@ -35,6 +40,22 @@ internal sealed class MacDesktopPlatform : IDesktopPlatform
         catch (IOException) { return null; }
     }
 
+    [DllImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]
+    private static extern ulong CGEventSourceFlagsState(int state);
+
+    public KeyModifiers HoverModifiers()
+    {
+        var flags = CGEventSourceFlagsState(0); // Combined session flags
+        return ((flags & (1UL << 17)) != 0 ? KeyModifiers.Shift : 0)
+            | ((flags & (1UL << 18)) != 0 ? KeyModifiers.Control : 0)
+            | ((flags & (1UL << 19)) != 0 ? KeyModifiers.Alt : 0)
+            | ((flags & (1UL << 20)) != 0 ? KeyModifiers.Meta : 0);
+    }
+
+    public Action<int> ActivateApplication => MacCoverageMonitor.ActivateApplication;
+    public Task<bool> VerifyFocusAsync(int pid, CancellationToken cancellation) =>
+        Task.FromResult(MacCoverageMonitor.IsForeground(pid));
+
     public bool ShouldShow(bool hasFreshWezTermTabs) => MacCoverageMonitor.ShouldShow(hasFreshWezTermTabs);
 
     public void ConfigurePanel(Window window)
@@ -57,6 +78,18 @@ internal sealed class WindowsDesktopPlatform : IDesktopPlatform
         instance.Dispose();
         return null;
     }
+
+    [DllImport("user32.dll")]
+    private static extern short GetKeyState(int key);
+
+    public KeyModifiers HoverModifiers() =>
+        (GetKeyState(0x10) < 0 ? KeyModifiers.Shift : 0)
+        | (GetKeyState(0x11) < 0 ? KeyModifiers.Control : 0)
+        | (GetKeyState(0x12) < 0 ? KeyModifiers.Alt : 0)
+        | (GetKeyState(0x5B) < 0 || GetKeyState(0x5C) < 0 ? KeyModifiers.Meta : 0);
+
+    public Task<bool> VerifyFocusAsync(int pid, CancellationToken cancellation) =>
+        WindowsCoverageMonitor.VerifyFocusAsync(pid, cancellation);
 
     public bool ShouldShow(bool hasFreshWezTermTabs) => WindowsCoverageMonitor.ShouldShow();
 }
