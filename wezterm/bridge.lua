@@ -5,7 +5,9 @@ local is_macos = wezterm.target_triple:find('apple-darwin', 1, true) ~= nil
 local data_root = is_macos and (wezterm.home_dir .. '/Library/Application Support')
   or (os.getenv('LOCALAPPDATA') or wezterm.home_dir)
 local directory = data_root .. '/WezTermStatusFloat/'
-local window_prefix = is_macos and ('window-' .. wezterm.procinfo.pid() .. '-') or 'window-'
+-- Window IDs are local to a WezTerm instance. All instances share the listener.
+local publisher_id = tostring(wezterm.procinfo.pid())
+local window_prefix = 'window-' .. publisher_id .. '-'
 local last_check = 0
 local listener_id = nil
 local last_write = {}
@@ -64,6 +66,7 @@ local function publish_window(window, now, listener, agent_deck, effective_statu
 
   local payload = wezterm.json_encode({
     listener_id = listener,
+    publisher_id = publisher_id,
     window_id = window_id,
     updated_at = now,
     tabs = tabs,

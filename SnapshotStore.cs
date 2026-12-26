@@ -7,6 +7,7 @@ namespace WezTermAgentMonitor;
 internal sealed class StatusSnapshot
 {
     [JsonPropertyName("listener_id")] public string ListenerId { get; set; } = "";
+    [JsonPropertyName("publisher_id")] public string PublisherId { get; set; } = "";
     [JsonPropertyName("window_id")] public int WindowId { get; set; }
     [JsonPropertyName("updated_at")] public long UpdatedAt { get; set; }
     [JsonPropertyName("tabs")] public List<TabSnapshot> Tabs { get; set; } = [];
@@ -76,7 +77,9 @@ internal sealed class SnapshotStore(string dataDirectory)
             files.Add(file.Name, cached);
         }
         _files = files;
-        return active.OrderBy(item => item.Snapshot.WindowId).ToArray();
+        return active.OrderBy(item => item.Snapshot.PublisherId, StringComparer.Ordinal)
+            .ThenBy(item => item.Snapshot.WindowId)
+            .ToArray();
     }
 
     private CachedSnapshot? ReadFile(FileInfo file, CachedSnapshot? previous)

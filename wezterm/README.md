@@ -23,4 +23,8 @@ If you already have an `update-status` handler, put the Windows publish call ins
 
 已有 `update-status` 回调时，将 Windows 的发布调用放在该回调内即可。macOS 使用定时器，最小化后也会更新。请勿重复加载桥接。若已有自定义状态逻辑，可将 `status_for_pane` 换成自己的判断函数，并将 `nil` 换成刷新单个窗格状态的函数。
 
+When upgrading, replace `bridge.lua` and reload the configuration in every WezTerm instance. Each instance uses its process ID as `publisher_id` and writes `window-<publisher_id>-<window_id>.json`. The monitor also reads older snapshots without `publisher_id`.
+
+升级时请替换 `bridge.lua`，并在每个 WezTerm 实例中重新加载配置。每个实例用自己的进程 ID 作为 `publisher_id`，写入 `window-<publisher_id>-<window_id>.json`。监视器也能读取没有 `publisher_id` 的旧版快照。
+
 启动监视器后，检查本地 `WezTermStatusFloat` 数据目录中的 `listener.txt` 和 `window-*.json`。关闭监视器几秒后桥接会停止写入。快照包含标签标题和各窗格状态，请勿上传。
