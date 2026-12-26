@@ -78,6 +78,9 @@
   <data name="Refine" xml:space="preserve"><value>增强终端状态识别</value></data>
   <data name="TerminalSignal" xml:space="preserve"><value>终端特征</value></data>
   <data name="AddHooks" xml:space="preserve"><value>接入 Hook</value></data>
+  <data name="HookRegistration" xml:space="preserve"><value>已登记 {0}/{1}</value></data>
+  <data name="HookLastMatched" xml:space="preserve"><value>最近收到分屏事件 {0:MM-dd HH:mm:ss}</value></data>
+  <data name="HookNoEvents" xml:space="preserve"><value>本次启动后尚未收到匹配的分屏事件</value></data>
   <data name="RemoveHooks" xml:space="preserve"><value>移除 Hook</value></data>
   <data name="HookProblem" xml:space="preserve"><value>无法读写 Hook 配置，请检查文件格式和权限。</value></data>
   <data name="HookInfo" xml:space="preserve"><value>可选。接入会在用户配置中添加本地命令。只传递状态与定位信息，不保存对话或命令正文。</value></data>

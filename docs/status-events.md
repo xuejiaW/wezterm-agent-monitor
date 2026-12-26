@@ -14,9 +14,13 @@ Floating 默认使用 Agent Deck 和 Lua 终端特征。可在设置中关闭增
 
 同一个分屏只显示一条状态。只要分屏仍有有效快照，Hook 报告的审批和提问就会保持，审批优先。对应工具返回、当前轮次结束或新一轮对话开始时解除相应提醒。快照失效、分屏关闭或桥接重启后会清除旧提醒。如果 CLI 漏报结束事件，提醒可能保留到下一轮。带独立 `agent_id` 的子任务不会改写主会话的状态。
 
+设置中“已登记”统计当前程序路径下已配置的事件种类。最近收到分屏事件的时间只在本次运行中保存。没有记录时，可在 WezTerm 中开启新对话并发送消息，再检查时间是否更新。在设置中移除 Hook 会清除对应工具的提醒和接收记录。
+
 ## Signal precedence and limits
 
 Use **Settings → Status detection** to add or remove hooks separately. Review the exact commands in Codex with `/hooks`. Check Claude Code in a new session. Remove hooks before moving the executable. No trust records or approval decisions are written.
+
+The registered count reflects configured event types for this executable. The last pane event time shows when this monitor matched an incoming hook to a pane during this run. Start a new turn inside WezTerm to check delivery. Removing hooks in Settings clears that agent's reminders and event time.
 
 - The command receives the host's hook JSON on stdin. A local, same-user pipe carries event type, time, session/turn IDs, routing IDs and digests of tool names and call IDs. The receiver never forwards prompt text, command arguments, tool results or transcript paths. No event log is written. The bridge still writes existing tab titles and coarse statuses.
 - An event requires a fresh snapshot, the exact GUI PID from `WEZTERM_UNIX_SOCKET` (`gui-sock-<pid>`), `WEZTERM_PANE`, and the matching agent type. Remote shells, missing environment variables, subagents with a separate agent ID and ambiguous targets fall back to terminal detection. Events can be unavailable in daemon-backed clients.

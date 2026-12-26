@@ -78,6 +78,9 @@
   <data name="Refine" xml:space="preserve"><value>Refine terminal detection</value></data>
   <data name="TerminalSignal" xml:space="preserve"><value>Terminal signal</value></data>
   <data name="AddHooks" xml:space="preserve"><value>Add hooks</value></data>
+  <data name="HookRegistration" xml:space="preserve"><value>{0}/{1} registered</value></data>
+  <data name="HookLastMatched" xml:space="preserve"><value>Last pane event {0:MM-dd HH:mm:ss}</value></data>
+  <data name="HookNoEvents" xml:space="preserve"><value>No matching pane events since launch</value></data>
   <data name="RemoveHooks" xml:space="preserve"><value>Remove hooks</value></data>
   <data name="HookProblem" xml:space="preserve"><value>Cannot access hooks. Check the file format and permissions.</value></data>
   <data name="HookInfo" xml:space="preserve"><value>Optional. Adds local commands to your user configuration. Only status and routing metadata are forwarded. No conversation or command text is saved.</value></data>

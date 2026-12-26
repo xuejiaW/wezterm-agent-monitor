@@ -4,6 +4,17 @@ internal sealed class StatusResolver
 {
     private readonly record struct Target(string Publisher, string Bridge, int Pane, string Agent);
     private readonly Dictionary<Target, TurnState> _turns = [];
+    private readonly Dictionary<string, DateTimeOffset> _lastMatched = [];
+
+    public DateTimeOffset? LastMatched(string agent) =>
+        _lastMatched.TryGetValue(agent, out var at) ? at : null;
+
+    public void ForgetAgent(string agent)
+    {
+        _lastMatched.Remove(agent);
+        foreach (var key in _turns.Keys.Where(key => key.Agent == agent).ToArray())
+            _turns.Remove(key);
+    }
 
     // Keep pending requests separate from progress. Parallel tools can finish in any order.
     private sealed class TurnState
@@ -101,6 +112,7 @@ internal sealed class StatusResolver
                 k.Pane == signal.Pane && k.Agent == signal.Agent).Take(2).ToArray();
             if (matches.Length != 1) continue;
             var key = matches[0];
+            _lastMatched[signal.Agent] = DateTimeOffset.FromUnixTimeMilliseconds(now);
             if (!_turns.TryGetValue(key, out var turn)) _turns[key] = turn = new TurnState();
             turn.Accept(signal);
         }

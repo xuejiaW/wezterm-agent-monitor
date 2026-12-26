@@ -101,11 +101,17 @@
                             </Grid>
                             <TextBlock Name="HookInfo" Classes="hint" />
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Codex" Classes="label" />
+                                <StackPanel Spacing="2">
+                                    <TextBlock Name="CodexRegistration" Classes="label" />
+                                    <TextBlock Name="CodexActivity" Classes="hint" />
+                                </StackPanel>
                                 <Button Name="CodexHooks" Grid.Column="1" Click="ToggleHooks" />
                             </Grid>
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Claude Code" Classes="label" />
+                                <StackPanel Spacing="2">
+                                    <TextBlock Name="ClaudeRegistration" Classes="label" />
+                                    <TextBlock Name="ClaudeActivity" Classes="hint" />
+                                </StackPanel>
                                 <Button Name="ClaudeHooks" Grid.Column="1" Click="ToggleHooks" />
                             </Grid>
                             <TextBlock Name="HookMessage" Classes="hint" IsVisible="False" />

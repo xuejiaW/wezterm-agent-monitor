@@ -53,12 +53,13 @@ internal sealed class HookConfig(string path, string agent, string executable)
     private bool Owned(JsonNode? handler) => handler is JsonObject h && h["type"]?.ToString() == "command" &&
         h["command"]?.ToString() == Command;
 
-    public bool Registered()
+    public (int Registered, int Total) Registration()
     {
         var config = Read(out _);
-        if (config["hooks"] is not JsonObject hooks) return false;
-        return Events().Any(evt => hooks[evt] is JsonArray groups &&
+        var hooks = config["hooks"]?.AsObject();
+        var count = Events().Count(evt => hooks?[evt] is JsonArray groups &&
             groups.Any(group => group?["hooks"] is JsonArray commands && commands.Any(Owned)));
+        return (count, Events().Count());
     }
 
     public void SetRegistered(bool enable)

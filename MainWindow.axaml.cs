@@ -79,6 +79,8 @@ public partial class MainWindow : Window, IDisposable
         if (_preferences == null)
         {
             _preferences = new SettingsWindow();
+            _preferences.HooksRemoved += _resolver.ForgetAgent;
+            _preferences.UpdateHookActivity(_resolver);
             _preferences.Closed += (_, _) => _preferences = null;
             _preferences.Show();
         }
@@ -159,6 +161,7 @@ public partial class MainWindow : Window, IDisposable
             snapshots = _store.Read(now);
             var time = new DateTimeOffset(now);
             _resolver.Apply(snapshots, _inbox.Drain(), time.ToUnixTimeMilliseconds(), Settings.Current.RefineStatus);
+            _preferences?.UpdateHookActivity(_resolver);
             _tracker.Observe(snapshots, time.ToUnixTimeSeconds());
         }
         catch (IOException) { }

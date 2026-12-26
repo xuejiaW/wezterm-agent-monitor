@@ -90,6 +90,9 @@ internal static class UiText
     public static string HookProblem => Get();
     public static string HookInfo => Get();
     public static string HookReview => Get();
+    public static string HookRegistration => Get();
+    public static string HookLastMatched => Get();
+    public static string HookNoEvents => Get();
 
     private static CultureInfo _culture = CultureInfo.CurrentUICulture;
 

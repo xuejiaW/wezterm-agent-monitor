@@ -40,10 +40,13 @@ internal static class AgentEventTests
         }
 
         Apply(100000);
+        Check(resolver.LastMatched("codex") == null, "terminal signals are not proof of hook delivery");
         Check(pane.Status == "working" && !pane.FromHook, "terminal refinement used before event");
         resolver.Apply(snapshots, [], 100000, false);
         Check(pane.Status == "idle", "refinements can be turned off");
         Apply(100010, request, request);
+        Check(resolver.LastMatched("codex")?.ToUnixTimeMilliseconds() == 100010 &&
+            resolver.LastMatched("claude") == null, "track matched events independently by agent");
         Check(pane.Status == "approval" && peer.Status == "idle" && pane.FromHook, "exact instance wins over terminal");
         var view = BarPresentation.Build(snapshots, tracker, new(), true);
         Check(view.Counts.Approval == 1 && view.Counts.Waiting == 0 && view.Details.Single().Color == "#FF994C",
@@ -104,6 +107,10 @@ internal static class AgentEventTests
         resolver.Apply([(window, true)], [], 3730000, true);
         Apply(3730100);
         Check(!pane.FromHook, "stale pane cannot resurrect an old approval");
+        Apply(3730200, first with { At = 3730200 });
+        resolver.ForgetAgent("codex");
+        Apply(3730300);
+        Check(!pane.FromHook && resolver.LastMatched("codex") == null, "removing hooks clears waits and delivery status");
         CheckConfig();
     }
 
@@ -121,10 +128,14 @@ internal static class AgentEventTests
                 config.SetRegistered(true);
                 var first = File.ReadAllText(path);
                 config.SetRegistered(true);
-                Check(config.Registered() && first == File.ReadAllText(path) && first.Contains("prior") &&
+                Check(config.Registration() == (6, 6) && first == File.ReadAllText(path) && first.Contains("prior") &&
                     first.Contains(agent == "codex" ? "Interrupt" : "PostToolUseFailure"), agent + " registration merges once");
+                var partial = JsonNode.Parse(first)!;
+                partial["hooks"]!.AsObject().Remove("UserPromptSubmit");
+                File.WriteAllText(path, partial.ToJsonString());
+                Check(config.Registration() == (5, 6), agent + " partial registration is visible");
                 config.SetRegistered(false);
-                Check(!config.Registered() && JsonNode.DeepEquals(JsonNode.Parse(original), JsonNode.Parse(File.ReadAllText(path))),
+                Check(config.Registration() == (0, 6) && JsonNode.DeepEquals(JsonNode.Parse(original), JsonNode.Parse(File.ReadAllText(path))),
                     agent + " removal preserves user hooks");
                 File.WriteAllText(path, "{");
                 try { config.SetRegistered(true); }

@@ -9,6 +9,16 @@ public partial class SettingsWindow : Window
     private readonly SettingsService _settings;
     private bool _loading = true;
     private AppLanguage? _language;
+    internal event Action<string>? HooksRemoved;
+
+    internal void UpdateHookActivity(StatusResolver resolver)
+    {
+        string Activity(string agent) => resolver.LastMatched(agent) is { } at
+            ? string.Format(UiText.HookLastMatched, at.ToLocalTime())
+            : UiText.HookNoEvents;
+        CodexActivity.Text = Activity("codex");
+        ClaudeActivity.Text = Activity("claude");
+    }
 
     public SettingsWindow()
     {
@@ -50,13 +60,24 @@ public partial class SettingsWindow : Window
         HookMessage.IsVisible = false;
         var failed = false;
         var any = false;
-        foreach (var (button, agent) in new[] { (CodexHooks, "codex"), (ClaudeHooks, "claude") })
+        foreach (var (button, label, name, agent) in new[] {
+            (CodexHooks, CodexRegistration, "Codex", "codex"),
+            (ClaudeHooks, ClaudeRegistration, "Claude Code", "claude") })
         {
+            label.Text = name;
             try
             {
                 var config = HookConfig.User(agent);
-                if (button == toggle) config.SetRegistered(!config.Registered());
-                var registered = config.Registered();
+                var registration = config.Registration();
+                if (button == toggle)
+                {
+                    config.SetRegistered(registration.Registered == 0);
+                    registration = config.Registration();
+                    if (registration.Registered == 0) HooksRemoved?.Invoke(agent);
+                }
+                label.Text = name + " · " + string.Format(UiText.HookRegistration,
+                    registration.Registered, registration.Total);
+                var registered = registration.Registered > 0;
                 any |= registered;
                 button.Content = registered ? UiText.RemoveHooks : UiText.AddHooks;
                 button.IsEnabled = true;
