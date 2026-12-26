@@ -9,6 +9,7 @@ internal static class SnapshotStoreTests
         try
         {
             var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            CheckPublishers(directory.CreateSubdirectory("publishers").FullName, now);
             var store = new SnapshotStore(directory.FullName);
             var snapshotPath = Path.Combine(directory.FullName, "window-1.json");
             var oldPath = Path.Combine(directory.FullName, "window-2.json");
@@ -60,6 +61,57 @@ internal static class SnapshotStoreTests
         {
             directory.Delete(recursive: true);
         }
+    }
+
+    private static void CheckPublishers(string directory, DateTime now)
+    {
+        var store = new SnapshotStore(directory);
+        store.Heartbeat(now);
+        var listener = File.ReadAllText(Path.Combine(directory, "listener.txt")).Split(' ')[1];
+        var start = new DateTimeOffset(now).ToUnixTimeSeconds();
+
+        void Publish(string publisher, int second, string title, string? listenerId = null)
+        {
+            var path = Path.Combine(directory, $"window-{publisher}-0.json");
+            File.WriteAllText(path, JsonSerializer.Serialize(new
+            {
+                listener_id = listenerId ?? listener,
+                publisher_id = publisher,
+                window_id = 0,
+                updated_at = start + second,
+                tabs = new[] { new { index = 1, title } }
+            }));
+            File.SetLastWriteTimeUtc(path, now.AddSeconds(second));
+        }
+
+        Publish("200", 0, "B");
+        Publish("100", 0, "A");
+        Publish("300", 0, "Hidden", "other");
+        var initial = store.Read(now);
+        Check(initial.Select(item => (item.Snapshot.PublisherId, item.Snapshot.WindowId))
+            .SequenceEqual([("100", 0), ("200", 0)]), "same window IDs stay distinct within the active listener");
+
+        Publish("200", 1, "B1");
+        Check(store.Read(now.AddSeconds(1)).Select(item => item.Snapshot.Tabs.Single().Title)
+            .SequenceEqual(["A", "B1"]), "second publisher updates independently");
+        Publish("100", 2, "A2");
+        Check(store.Read(now.AddSeconds(2)).Select(item => item.Snapshot.Tabs.Single().Title)
+            .SequenceEqual(["A2", "B1"]), "first publisher updates independently");
+
+        Publish("200", 8, "B8");
+        Check(store.Read(now.AddSeconds(8)).Select(item => item.Stale)
+            .SequenceEqual([true, false]), "only the stopped publisher becomes stale");
+        Publish("400", 32, "Restarted");
+        Publish("200", 33, "B33");
+        Check(store.Read(now.AddSeconds(33)).Select(item => item.Snapshot.Tabs.Single().Title)
+            .SequenceEqual(["B33", "Restarted"]), "old publisher expires without affecting its peer or replacement");
+
+        File.WriteAllText(Path.Combine(directory, "window-0.json"), JsonSerializer.Serialize(new
+        {
+            listener_id = listener, window_id = 0, updated_at = start + 33
+        }));
+        Check(store.Read(now.AddSeconds(33)).Select(item => item.Snapshot.PublisherId)
+            .SequenceEqual(["", "200", "400"]), "legacy snapshots without publisher_id coexist with new snapshots");
     }
 
     private static void Write(string path, StatusSnapshot snapshot, DateTime modified)
