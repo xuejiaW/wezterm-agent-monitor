@@ -4,7 +4,7 @@
         Width="860" Height="574" MinWidth="720" MinHeight="420"
         FontFamily="Microsoft YaHei UI, PingFang SC, Segoe UI"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Canvas}"
-        Foreground="{DynamicResource Ink}" FontSize="14" Icon="/Assets/terminal.png">
+        Foreground="{DynamicResource Ink}" FontSize="14" Icon="/Assets/Floating.png">
     <Window.Resources>
         <DataTemplate x:Key="LightPreview">
             <Canvas Width="180" Height="90">
@@ -156,11 +156,7 @@
         <Border Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
             <Grid RowDefinitions="Auto,*,Auto" Margin="12,29,12,16">
                 <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0,0,24">
-                    <Border Background="{DynamicResource Ink}" CornerRadius="8" Width="30" Height="30">
-                        <Path Data="M2,4 L8,10 2,16 M10,16 L18,16" Width="20" Height="20"
-                              HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource Canvas}"
-                              StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" />
-                    </Border>
+                    <Image Source="/Assets/Floating.png" Width="32" Height="32" />
                     <TextBlock Text="Floating" FontWeight="SemiBold" FontSize="18" VerticalAlignment="Center" />
                 </StackPanel>
                 <ListBox Name="Navigation" Grid.Row="1" SelectedIndex="0" VerticalAlignment="Top">

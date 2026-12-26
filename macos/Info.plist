@@ -10,6 +10,8 @@
     <string>WezTermAgentMonitor</string>
     <key>CFBundleExecutable</key>
     <string>WezTermAgentMonitor</string>
+    <key>CFBundleIconFile</key>
+    <string>Floating.icns</string>
     <key>CFBundleIdentifier</key>
     <string>local.wezterm-status-float</string>
     <key>CFBundlePackageType</key>

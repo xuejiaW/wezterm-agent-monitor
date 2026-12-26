@@ -3,7 +3,7 @@
         xmlns:local="using:WezTermAgentMonitor"
         x:Class="WezTermAgentMonitor.MainWindow" x:CompileBindings="False"
         FontFamily="Microsoft YaHei UI, PingFang SC, Segoe UI"
-        Title="{x:Static local:UiText.AppTitle}" WindowDecorations="None"
+        Title="{x:Static local:UiText.AppTitle}" Icon="/Assets/Floating.png" WindowDecorations="None"
         TransparencyLevelHint="Transparent" Background="Transparent"
         SizeToContent="WidthAndHeight" CanResize="False"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"

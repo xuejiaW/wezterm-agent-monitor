@@ -72,14 +72,18 @@ public partial class App : Application
             var quit = new NativeMenuItem(UiText.Exit);
             quit.Click += (_, _) => desktop.Shutdown();
             menu.Add(quit);
-            using var icon = AssetLoader.Open(new Uri("avares://WezTermAgentMonitor/Assets/terminal.png"));
+            // macOS tints template artwork for the current menu bar background.
+            var image = OperatingSystem.IsMacOS() ? "terminal.png" : "Floating.png";
+            using var icon = AssetLoader.Open(new Uri($"avares://WezTermAgentMonitor/Assets/{image}"));
             var tray = new TrayIcon
             {
                 Icon = new WindowIcon(icon),
                 ToolTipText = window.Title,
                 Menu = menu,
-                IsVisible = true
+                IsVisible = false
             };
+            if (OperatingSystem.IsMacOS()) MacOSProperties.SetIsTemplateIcon(tray, true);
+            tray.IsVisible = true;
             Settings.Changed += () =>
             {
                 details.Header = window.Expanded ? UiText.Collapse : UiText.Expand;
