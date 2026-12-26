@@ -8,7 +8,7 @@ namespace WezTermAgentMonitor;
 internal enum EventKind { Start, Resume, Approval, Question, Stop, Interrupted, Failure }
 
 internal sealed record AgentEvent(string Publisher, int Pane, string Agent, string Session, string? Turn,
-    EventKind Kind, long At, string? ToolKey = null)
+    EventKind Kind, long At, string? ToolKey = null, string? CallKey = null)
 {
     // Only routing and lifecycle metadata crosses the local pipe. Never copy tool input,
     // transcript paths, responses, prompts or notification text into the monitor.
@@ -38,11 +38,12 @@ internal sealed record AgentEvent(string Publisher, int Pane, string Agent, stri
             _ => null
         };
         if (kind == null) return null;
-        // A concurrent tool finishing must not dismiss a different tool's approval.
-        var toolKey = Field("tool_name") is string name
-            ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)))
+        // Keep the tool name separate: some hosts omit the call ID on PermissionRequest.
+        static string? Digest(string? value) => !string.IsNullOrEmpty(value)
+            ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(value)))
             : null;
-        return new AgentEvent(pid.ToString(), id, agent, session, Field("turn_id"), kind.Value, at, toolKey);
+        return new AgentEvent(pid.ToString(), id, agent, session, Field("turn_id"), kind.Value, at,
+            Digest(Field("tool_name")), Digest(Field("tool_use_id") ?? Field("call_id")));
     }
 }
 

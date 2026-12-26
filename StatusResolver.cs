@@ -3,7 +3,70 @@ namespace WezTermAgentMonitor;
 internal sealed class StatusResolver
 {
     private readonly record struct Target(string Publisher, string Bridge, int Pane, string Agent);
-    private readonly Dictionary<Target, AgentEvent> _latest = [];
+    private readonly Dictionary<Target, TurnState> _turns = [];
+
+    // Keep pending requests separate from progress. Parallel tools can finish in any order.
+    private sealed class TurnState
+    {
+        private readonly List<AgentEvent> _pending = [];
+        public AgentEvent? Last { get; private set; }
+        public bool HasPending => _pending.Count > 0;
+        public AgentEvent Display => _pending.FirstOrDefault(e => e.Kind == EventKind.Approval)
+            ?? _pending.FirstOrDefault() ?? Last!;
+
+        private int FindRequest(AgentEvent next)
+        {
+            if (next.CallKey != null)
+            {
+                var exact = _pending.FindIndex(p => p.CallKey == next.CallKey);
+                if (exact >= 0) return exact;
+            }
+            // A question can arrive twice, first as PreToolUse and then without
+            // a call ID as PermissionRequest. Use its name only if unambiguous.
+            if (next.ToolKey == null) return -1;
+            var index = _pending.FindIndex(p => p.ToolKey == next.ToolKey);
+            if (index < 0 || (next.CallKey != null && _pending[index].CallKey != null) ||
+                _pending.FindIndex(index + 1, p => p.ToolKey == next.ToolKey) >= 0) return -1;
+            return index;
+        }
+
+        public void Accept(AgentEvent next)
+        {
+            if (Last is { } last)
+            {
+                if (next.At < last.At) return;
+                if (next.Kind == EventKind.Start)
+                {
+                    if (next.Session == last.Session && next.Turn != null && next.Turn == last.Turn) return;
+                }
+                else
+                {
+                    if (last.Session != next.Session ||
+                        (last.Turn != null && next.Turn != null && last.Turn != next.Turn) ||
+                        last.Kind is EventKind.Stop or EventKind.Interrupted or EventKind.Failure) return;
+                    if (next.Turn == null) next = next with { Turn = last.Turn };
+                }
+            }
+
+            switch (next.Kind)
+            {
+                case EventKind.Approval:
+                case EventKind.Question:
+                    var existing = FindRequest(next);
+                    if (existing < 0) _pending.Add(next);
+                    else if (next.CallKey != null) _pending[existing] = next;
+                    break;
+                case EventKind.Resume:
+                    var match = FindRequest(next);
+                    if (match >= 0) _pending.RemoveAt(match);
+                    break;
+                default:
+                    _pending.Clear();
+                    break;
+            }
+            Last = next;
+        }
+    }
 
     public void Apply(IReadOnlyList<(StatusSnapshot Snapshot, bool Stale)> snapshots,
         IEnumerable<AgentEvent> events, long now, bool refine)
@@ -26,8 +89,9 @@ internal sealed class StatusResolver
             }
         }
 
-        foreach (var (key, previous) in _latest)
-            if (!targets.ContainsKey(key) || now - previous.At > 120_000) _latest.Remove(key);
+        foreach (var (key, turn) in _turns)
+            if (!targets.ContainsKey(key) || (!turn.HasPending && now - turn.Last!.At > 120_000))
+                _turns.Remove(key);
 
         foreach (var signal in events.OrderBy(e => e.At))
         {
@@ -37,30 +101,19 @@ internal sealed class StatusResolver
                 k.Pane == signal.Pane && k.Agent == signal.Agent).Take(2).ToArray();
             if (matches.Length != 1) continue;
             var key = matches[0];
-            if (_latest.TryGetValue(key, out var last))
-            {
-                if (signal.At <= last.At) continue;
-                if (signal.Kind != EventKind.Start)
-                {
-                    if (last.Session != signal.Session ||
-                        (last.Turn != null && signal.Turn != null && last.Turn != signal.Turn)) continue;
-                    if (last.Kind is EventKind.Stop or EventKind.Interrupted or EventKind.Failure) continue;
-                    if (signal.Kind == last.Kind && signal.Kind != EventKind.Resume) continue;
-                    if (signal.Kind == EventKind.Resume && last.Kind is EventKind.Approval or EventKind.Question &&
-                        last.ToolKey != null && last.ToolKey != signal.ToolKey) continue;
-                }
-            }
-            _latest[key] = signal;
+            if (!_turns.TryGetValue(key, out var turn)) _turns[key] = turn = new TurnState();
+            turn.Accept(signal);
         }
 
-        foreach (var (key, signal) in _latest)
+        foreach (var (key, turn) in _turns)
         {
+            var signal = turn.Display;
             var pane = targets[key];
             var age = now - signal.At;
             var status = signal.Kind switch
             {
-                EventKind.Approval when age < 20_000 => "approval",
-                EventKind.Question when age < 20_000 => "question",
+                EventKind.Approval => "approval",
+                EventKind.Question => "question",
                 EventKind.Stop when age < 8_000 => "completed",
                 EventKind.Interrupted when age < 5_000 => "interrupted",
                 EventKind.Failure when age < 30_000 => "error",

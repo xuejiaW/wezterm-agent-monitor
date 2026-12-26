@@ -73,6 +73,37 @@ internal static class AgentEventTests
         Check(!pane.FromHook, "bridge restart drops previous event");
         resolver.Apply([(window, true)], [request], 100000, true);
         Check(pane.Status == pane.RawStatus, "stale window cannot accept events");
+
+        AgentEvent? WithCall(string? child) => AgentEvent.Parse("claude", "/tmp/gui-sock-101", "0",
+            JsonSerializer.SerializeToElement(new { session_id = "a", hook_event_name = "PermissionRequest",
+                agent_id = child, tool_name = "Bash", tool_use_id = "private-call" }), 123000);
+        Check(WithCall("child-1") == null, "identified child cannot replace the pane's main status");
+        Check(WithCall(null) is { CallKey.Length: 64 } call && !JsonSerializer.Serialize(call).Contains("private-call"),
+            "tool call identifiers are digested");
+        var first = request with { At = 123000, CallKey = "first" };
+        var second = first with { At = 123001, CallKey = "second" };
+        var question = first with { At = 123002, Kind = EventKind.Question, ToolKey = "ask", CallKey = "q" };
+        Apply(123010, first, second, question, question with { CallKey = null });
+        Apply(1923000);
+        Check(pane.Status == "approval" && pane.FromHook && peer.Status == "idle",
+            "approval survives thirty minutes without hooks and outranks a question");
+        Apply(1923010, first with { At = 1923010, Kind = EventKind.Resume, CallKey = null });
+        Apply(1923020, first with { At = 1923020, Kind = EventKind.Resume });
+        Check(pane.Status == "approval", "ambiguous completion cannot dismiss a concurrent same-name call");
+        Apply(1923030, first with { At = 1923030, Kind = EventKind.Resume });
+        Check(pane.Status == "approval", "duplicate completion does not dismiss another call");
+        Apply(1923040, second with { At = 1923040, Kind = EventKind.Resume });
+        Apply(3723040);
+        Check(pane.Status == "question" && pane.FromHook, "unanswered question stays visible after approvals end");
+        Apply(3723050, question with { At = 3723050, Kind = EventKind.Resume });
+        Check(pane.Status == "working", "one answer clears both question notifications");
+        Apply(3723060, first with { At = 3723060 });
+        Apply(3723070, first with { At = 3723070, Kind = EventKind.Start, Turn = "new" });
+        Check(pane.Status == "working", "new turn releases an unanswered approval");
+        Apply(3723080, first with { At = 3723080, Turn = "new" });
+        resolver.Apply([(window, true)], [], 3730000, true);
+        Apply(3730100);
+        Check(!pane.FromHook, "stale pane cannot resurrect an old approval");
         CheckConfig();
     }
 
