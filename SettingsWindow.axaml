@@ -49,10 +49,17 @@
                 <TextBlock Name="ErrorText" TextWrapping="Wrap" Foreground="#FFBF80" />
                 <StackPanel Name="Fields" Margin="0,0,8,0" Spacing="10">
                     <Border Classes="group">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Name="LanguageLabel" Classes="label" />
-                            <ComboBox Name="Languages" Grid.Column="1" SelectionChanged="ChoiceChanged" />
-                        </Grid>
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="LanguageLabel" Classes="label" />
+                                <ComboBox Name="Languages" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="LoginLabel" Classes="label" />
+                                <ToggleSwitch Name="StartAtLogin" Grid.Column="1" IsCheckedChanged="LoginChanged" />
+                            </Grid>
+                            <TextBlock Name="LoginHint" Classes="hint" />
+                        </StackPanel>
                     </Border>
                     <TextBlock Name="InteractionHeader" Classes="heading" />
                     <Border Classes="group">

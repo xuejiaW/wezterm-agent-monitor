@@ -40,10 +40,13 @@ Durations start when the monitor observes a status. A transition from working to
 Right-click the bar or use the system tray (Windows) or menu bar (macOS) to open **Settings**. Changes apply immediately.
 
 - Choose the system language (Chinese for Chinese locales, English otherwise), Chinese or English.
+- Turn on **Start at login** to launch the monitor for the current account. Your existing visibility rules apply. The monitor never launches WezTerm.
 - Disable click navigation or choose Ctrl/Command, Alt/Option, Shift or None for a plain click. Hold the chosen key from press through release. Dragging cancels navigation.
 - Choose Automatic, Always or Never, adjust opacity from 20% to 100%, and filter out tabs without agents. If hidden, reopen Settings from the tray or menu bar.
 
 The editor and the bar share `settings.json` under `%LOCALAPPDATA%\WezTermStatusFloat` on Windows or `~/Library/Application Support/WezTermStatusFloat` on macOS. You can edit it while the app runs. The last valid configuration stays active if an edit is invalid. Restore defaults leaves the saved position intact.
+
+Start at login is opt-in and managed by the OS. Restoring defaults leaves it unchanged. Disable it before moving or uninstalling the app. On Windows, the switch reflects the current user's [Run entry](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys). If Windows has disabled it, check **Settings → Apps → Startup**. On macOS, use the installed app bundle and approve the [login item](https://developer.apple.com/documentation/servicemanagement/smappservice/mainapp) in System Settings if prompted.
 
 ## Optional status events
 

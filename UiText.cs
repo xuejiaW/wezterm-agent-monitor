@@ -32,6 +32,11 @@ internal static class UiText
     public static string Settings => Get();
     public static string SettingsTitle => Get();
     public static string Language => Get();
+    public static string StartAtLogin => Get();
+    public static string LoginHint => Get();
+    public static string LoginProblem => Get();
+    public static string LoginApproval => Get();
+    public static string LoginConflict => Get();
     public static string FollowSystem => Get();
     public static string Interaction => Get();
     public static string EnableClick => Get();

@@ -4,6 +4,7 @@ internal static class SettingsTests
 {
     public static void Run()
     {
+        if (OperatingSystem.IsWindows()) CheckLoginStartup();
         var directory = Directory.CreateTempSubdirectory("wezterm-settings-");
         try
         {
@@ -18,8 +19,12 @@ internal static class SettingsTests
                 }
                 UiText.SetLanguage(AppLanguage.Chinese);
                 Check(UiText.Settings == "设置", "explicit Chinese overrides system");
+                Check(UiText.StartAtLogin == "开机自启动" && UiText.LoginApproval.Contains("系统设置"),
+                    "Chinese login controls");
                 UiText.SetLanguage(AppLanguage.English);
                 Check(UiText.Settings == "Settings", "explicit English overrides system");
+                Check(UiText.StartAtLogin == "Start at login" && UiText.LoginApproval.Contains("System Settings"),
+                    "English login controls");
             }
             finally
             {
@@ -87,6 +92,37 @@ internal static class SettingsTests
         {
             directory.Delete(recursive: true);
         }
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void CheckLoginStartup()
+    {
+        // Exercise the registry adapter without touching the user's actual Run key.
+        var path = @"Software\WezTermAgentMonitor.Test." + Guid.NewGuid().ToString("N");
+        const string exe = @"C:\用户\Test Folder\WezTermAgentMonitor.exe";
+        const string name = "WezTermAgentMonitor";
+        var user = Microsoft.Win32.Registry.CurrentUser;
+        try
+        {
+            Check(WindowsLogin.Access(exe, null, path) == LoginState.Off && user.OpenSubKey(path) == null,
+                "reading startup status creates no registration");
+            Check(WindowsLogin.Access(exe, true, path) == LoginState.On &&
+                WindowsLogin.Access(exe, true, path) == LoginState.On, "startup registration is idempotent");
+            using var key = user.OpenSubKey(path, true)!;
+            Check(key.ValueCount == 1 && key.GetValue(name) as string == "\"" + exe + "\"",
+                "quote the exact executable path including spaces and Unicode");
+            key.SetValue("other", "unrelated");
+            Check(WindowsLogin.Access(exe, false, path) == LoginState.Off &&
+                WindowsLogin.Access(exe, false, path) == LoginState.Off && key.GetValue(name) == null &&
+                key.GetValue("other") as string == "unrelated", "disable only the monitor's own entry");
+            key.SetValue(name, "another command");
+            Check(WindowsLogin.Access(exe, true, path) == LoginState.Conflict &&
+                WindowsLogin.Access(exe, false, path) == LoginState.Conflict &&
+                key.GetValue(name) as string == "another command", "preserve a conflicting login item");
+            Check(WindowsLogin.Access(@"C:\dotnet.exe", true, path) == LoginState.Unavailable,
+                "do not register a runtime host");
+        }
+        finally { user.DeleteSubKey(path, throwOnMissingSubKey: false); }
     }
 
     private static void Check(bool condition, string name)

@@ -26,6 +26,11 @@
   <data name="Settings" xml:space="preserve"><value>设置</value></data>
   <data name="SettingsTitle" xml:space="preserve"><value>WezTerm Agent Monitor 设置</value></data>
   <data name="Language" xml:space="preserve"><value>界面语言</value></data>
+  <data name="StartAtLogin" xml:space="preserve"><value>开机自启动</value></data>
+  <data name="LoginHint" xml:space="preserve"><value>登录当前账户时启动悬浮栏，沿用下方的显示设置。不会启动 WezTerm。</value></data>
+  <data name="LoginProblem" xml:space="preserve"><value>无法读取或修改登录启动项。请检查安装位置和系统权限。</value></data>
+  <data name="LoginApproval" xml:space="preserve"><value>请在「系统设置 → 通用 → 登录项与扩展」中允许启动。</value></data>
+  <data name="LoginConflict" xml:space="preserve"><value>同名启动项使用了其他路径或参数。请先检查原启动项。</value></data>
   <data name="FollowSystem" xml:space="preserve"><value>跟随系统</value></data>
   <data name="Interaction" xml:space="preserve"><value>交互</value></data>
   <data name="EnableClick" xml:space="preserve"><value>启用点击跳转</value></data>

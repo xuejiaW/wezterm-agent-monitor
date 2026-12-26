@@ -8,6 +8,7 @@ public partial class SettingsWindow : Window
 {
     private readonly SettingsService _settings;
     private bool _loading = true;
+    private bool _updatingLogin;
     private AppLanguage? _language;
     internal event Action<string>? HooksRemoved;
 
@@ -25,6 +26,7 @@ public partial class SettingsWindow : Window
         _settings = ((App)Avalonia.Application.Current!).Settings;
         InitializeComponent();
         _settings.Changed += Render;
+        Activated += (_, _) => RefreshLogin();
         Closed += (_, _) => _settings.Changed -= Render;
         Render();
     }
@@ -33,6 +35,8 @@ public partial class SettingsWindow : Window
     {
         Title = UiText.SettingsTitle;
         LanguageLabel.Text = UiText.Language;
+        LoginLabel.Text = UiText.StartAtLogin;
+        RefreshLogin();
         Languages.ItemsSource = new[] { UiText.FollowSystem, "中文", "English" };
         InteractionHeader.Text = UiText.Interaction;
         ClickLabel.Text = UiText.EnableClick;
@@ -51,6 +55,29 @@ public partial class SettingsWindow : Window
         RefineLabel.Text = UiText.Refine;
         HookInfo.Text = UiText.HookInfo;
         UpdateHooks();
+    }
+
+    private void LoginChanged(object? sender, RoutedEventArgs e)
+    {
+        if (!_loading && !_updatingLogin) RefreshLogin(StartAtLogin.IsChecked == true);
+    }
+
+    private void RefreshLogin(bool? requested = null)
+    {
+        var state = requested is bool enable ? LoginStartup.Set(enable) : LoginStartup.Read();
+        if (requested != null && state == LoginState.Unavailable) state = LoginStartup.Read();
+        _updatingLogin = true;
+        StartAtLogin.IsChecked = state is LoginState.On or LoginState.NeedsApproval;
+        StartAtLogin.IsEnabled = state is not (LoginState.Conflict or LoginState.Unavailable);
+        _updatingLogin = false;
+        LoginHint.Text = state switch
+        {
+            LoginState.Conflict => UiText.LoginConflict,
+            LoginState.Unavailable => UiText.LoginProblem,
+            _ when requested != null && requested != StartAtLogin.IsChecked => UiText.LoginProblem,
+            LoginState.NeedsApproval => UiText.LoginApproval,
+            _ => UiText.LoginHint
+        };
     }
 
     private void ToggleHooks(object? sender, RoutedEventArgs e) => UpdateHooks(sender as Button);
