@@ -20,6 +20,7 @@ internal sealed class TabSnapshot
 {
     [JsonPropertyName("tab_id")] public int? TabId { get; set; }
     [JsonPropertyName("index")] public int Index { get; set; }
+    [JsonPropertyName("title_pane_id")] public int? TitlePaneId { get; set; }
     [JsonPropertyName("title")] public string Title { get; set; } = "";
     [JsonPropertyName("panes")] public List<PaneSnapshot> Panes { get; set; } = [];
 }
@@ -28,11 +29,19 @@ internal sealed class PaneSnapshot
 {
     [JsonPropertyName("agent_type")] public string? AgentType { get; set; }
     [JsonPropertyName("pane_id")] public int? PaneId { get; set; }
-    [JsonPropertyName("status")] public string Status { get; set; } = "inactive";
+    [JsonPropertyName("status")] public string RawStatus { get; set; } = "inactive";
+    [JsonPropertyName("signal")] public string? Signal { get; set; }
+    [JsonIgnore] public string? Resolved { get; set; }
+    [JsonIgnore] public bool FromHook { get; set; }
+    [JsonIgnore] public string Status
+    {
+        get => Resolved ?? RawStatus;
+        set => RawStatus = value;
+    }
     [JsonPropertyName("color")] public string Color { get; set; } = "#5c6370";
 }
 
-internal sealed record DisplayDot(string Color, string Label, int? PaneId);
+internal sealed record DisplayDot(string Color, string Label, int? PaneId, bool IsWorking);
 internal sealed record DisplayTab(string IndexLabel, string Title, IReadOnlyList<DisplayDot> Dots,
     ActivationTarget Target, bool Stale, string Hint);
 
@@ -41,7 +50,7 @@ internal sealed class SnapshotStore(string dataDirectory)
     internal const int StaleAfterSeconds = 5;
     internal const int ExpireAfterSeconds = 30;
     private readonly string _listenerPath = Path.Combine(dataDirectory, "listener.txt");
-    private readonly string _listenerId = Guid.NewGuid().ToString("N");
+    public string ListenerId { get; } = Guid.NewGuid().ToString("N");
     private Dictionary<string, CachedSnapshot> _files = new(StringComparer.Ordinal);
     private DateTime _nextHeartbeat = DateTime.MinValue;
 
@@ -52,7 +61,7 @@ internal sealed class SnapshotStore(string dataDirectory)
         if (_nextHeartbeat == DateTime.MinValue)
             RemoveAbandonedSnapshots(now.AddSeconds(-ExpireAfterSeconds));
         File.WriteAllText(_listenerPath,
-            $"{new DateTimeOffset(now).ToUnixTimeSeconds()} {_listenerId}", Encoding.UTF8);
+            $"{new DateTimeOffset(now).ToUnixTimeSeconds()} {ListenerId}", Encoding.UTF8);
         _nextHeartbeat = now.AddSeconds(2);
     }
 
@@ -99,7 +108,7 @@ internal sealed class SnapshotStore(string dataDirectory)
 
             using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var snapshot = JsonSerializer.Deserialize<StatusSnapshot>(stream);
-            return new CachedSnapshot(modified, length, snapshot?.ListenerId == _listenerId ? snapshot : null);
+            return new CachedSnapshot(modified, length, snapshot?.ListenerId == ListenerId ? snapshot : null);
         }
         catch (IOException) { }
         catch (JsonException) { }

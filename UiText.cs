@@ -77,6 +77,20 @@ internal static class UiText
     public static string DurationMinute => Get();
     public static string DurationSecond => Get();
 
+    public static string Approval => Get();
+    public static string Question => Get();
+    public static string Completed => Get();
+    public static string Interrupted => Get();
+    public static string Failed => Get();
+    public static string Detection => Get();
+    public static string Refine => Get();
+    public static string TerminalSignal => Get();
+    public static string AddHooks => Get();
+    public static string RemoveHooks => Get();
+    public static string HookProblem => Get();
+    public static string HookInfo => Get();
+    public static string HookReview => Get();
+
     private static CultureInfo _culture = CultureInfo.CurrentUICulture;
 
     public static void SetLanguage(AppLanguage language) => _culture = language switch

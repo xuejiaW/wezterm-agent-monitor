@@ -10,6 +10,21 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args is ["--agent-event", var agent])
+        {
+            AgentInbox.Forward(Platform.DataDirectory, agent);
+            return;
+        }
+        if (args is ["--install-hooks" or "--remove-hooks", "codex" or "claude"])
+        {
+            try { HookConfig.User(args[1]).SetRegistered(args[0] == "--install-hooks"); }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex.Message);
+                Environment.ExitCode = 1;
+            }
+            return;
+        }
         using var instance = Platform.TryAcquireInstance();
         if (instance is not null)
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);

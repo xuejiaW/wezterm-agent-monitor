@@ -47,7 +47,7 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="10">
                 <TextBlock Name="ErrorText" TextWrapping="Wrap" Foreground="#FFBF80" />
-                <StackPanel Name="Fields" Spacing="10">
+                <StackPanel Name="Fields" Margin="0,0,8,0" Spacing="10">
                     <Border Classes="group">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Name="LanguageLabel" Classes="label" />
@@ -90,6 +90,25 @@
                                 <TextBlock Name="ShowEmptyLabel" Classes="label" />
                                 <ToggleSwitch Name="ShowEmpty" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
                             </Grid>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Name="DetectionHeader" Classes="heading" />
+                    <Border Classes="group">
+                        <StackPanel Spacing="9">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="RefineLabel" Classes="label" />
+                                <ToggleSwitch Name="RefineStatus" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
+                            </Grid>
+                            <TextBlock Name="HookInfo" Classes="hint" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Codex" Classes="label" />
+                                <Button Name="CodexHooks" Grid.Column="1" Click="ToggleHooks" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Claude Code" Classes="label" />
+                                <Button Name="ClaudeHooks" Grid.Column="1" Click="ToggleHooks" />
+                            </Grid>
+                            <TextBlock Name="HookMessage" Classes="hint" IsVisible="False" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

@@ -1,0 +1,112 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using WezTermAgentMonitor;
+
+internal static class AgentEventTests
+{
+    public static void Run()
+    {
+        AgentEvent? Parse(string name, string? socket = "/tmp/gui-sock-101", string tool = "Bash") =>
+            AgentEvent.Parse("codex", socket, "0", JsonSerializer.SerializeToElement(new
+            {
+                hook_event_name = name, session_id = "agent-a", turn_id = "turn-a", tool_name = tool,
+                prompt = "private sample", tool_input = new { command = "private input" }
+            }), 100000);
+
+        var request = Parse("PermissionRequest")!;
+        Check(request is { Publisher: "101", Pane: 0, Kind: EventKind.Approval } &&
+            !JsonSerializer.Serialize(request).Contains("private"), "only routing metadata crosses the pipe");
+        Check(Parse("Stop", null) == null && Parse("Stop", "/tmp/sock") == null &&
+            Parse("Unrelated") == null && Parse("PreToolUse") == null, "skip unaddressable and irrelevant events");
+        Check(Parse("PreToolUse", tool: "AskUserQuestion")?.Kind == EventKind.Question &&
+            Parse("PostToolUseFailure")?.Kind == EventKind.Resume, "question is distinct from tool retry");
+        var pane = new PaneSnapshot { AgentType = "codex", PaneId = 0, Status = "idle", Signal = "working" };
+        var peer = new PaneSnapshot { AgentType = "codex", PaneId = 0, Status = "idle" };
+        StatusSnapshot Window(string pid, PaneSnapshot p) => new()
+        {
+            PublisherId = pid, SessionId = "bridge", UpdatedAt = 100,
+            Tabs = [new() { TabId = 0, Panes = [p] }]
+        };
+        var window = Window("101", pane);
+        var other = Window("202", peer);
+        var resolver = new StatusResolver();
+        var tracker = new PaneTracker();
+        var snapshots = new[] { (window, false), (other, false) };
+        void Apply(long time, params AgentEvent[] events)
+        {
+            window.UpdatedAt = time / 1000;
+            resolver.Apply(snapshots, events, time, true);
+            tracker.Observe(snapshots, time / 1000);
+        }
+
+        Apply(100000);
+        Check(pane.Status == "working" && !pane.FromHook, "terminal refinement used before event");
+        resolver.Apply(snapshots, [], 100000, false);
+        Check(pane.Status == "idle", "refinements can be turned off");
+        Apply(100010, request, request);
+        Check(pane.Status == "approval" && peer.Status == "idle" && pane.FromHook, "exact instance wins over terminal");
+        var view = BarPresentation.Build(snapshots, tracker, new(), true);
+        Check(view.Counts.Approval == 1 && view.Counts.Waiting == 0 && view.Details.Single().Color == "#FF994C",
+            "permission has separate pending count and orange indicator");
+        Apply(100120, request with { Kind = EventKind.Resume, At = 99999 },
+            request with { Kind = EventKind.Stop, At = 100100, Turn = "old" },
+            request with { Kind = EventKind.Stop, At = 100110, Session = "old" });
+        Check(pane.Status == "approval", "late, wrong-turn and wrong-session events ignored");
+        Apply(100200, request with { Kind = EventKind.Resume, At = 100200, ToolKey = "different" });
+        Check(pane.Status == "approval", "parallel tool cannot dismiss a different approval");
+        Apply(100250, request with { Kind = EventKind.Resume, At = 100250 });
+        Check(pane.Status == "working", "resuming a tool clears its approval");
+        Apply(101000, request with { Kind = EventKind.Question, At = 101000 });
+        Check(pane.Status == "question", "question enters pending");
+        Apply(101500, request with { Kind = EventKind.Stop, At = 101500 });
+        Check(pane.Status == "completed" && tracker.Get(window, pane)!.Unread, "stop on same heartbeat marks completion");
+        window.ViewedPaneId = 0;
+        Apply(102000, request with { Kind = EventKind.Resume, At = 102000 });
+        Check(pane.Status == "completed" && !tracker.Get(window, pane)!.Unread, "late tool completion cannot revive a stopped turn");
+        Apply(110000);
+        Check(!pane.FromHook && pane.Status == "working", "expired event falls back to terminal");
+        Apply(111000, request with { Kind = EventKind.Start, Turn = "b", At = 111000 });
+        Apply(112000, request with { Kind = EventKind.Interrupted, Turn = "b", At = 112000 });
+        Check(pane.Status == "interrupted" && !tracker.Get(window, pane)!.Unread, "interrupt does not imply completion");
+        window.SessionId = "reloaded";
+        Apply(112200);
+        Check(!pane.FromHook, "bridge restart drops previous event");
+        resolver.Apply([(window, true)], [request], 100000, true);
+        Check(pane.Status == pane.RawStatus, "stale window cannot accept events");
+        CheckConfig();
+    }
+
+    private static void CheckConfig()
+    {
+        var root = Directory.CreateTempSubdirectory("wam-hook-config-");
+        try
+        {
+            foreach (var agent in new[] { "codex", "claude" })
+            {
+                var path = Path.Combine(root.FullName, agent + ".json");
+                var original = """{"other":true,"hooks":{"Stop":[{"hooks":[{"type":"command","command":"prior"}]}]}}""";
+                File.WriteAllText(path, original);
+                var config = new HookConfig(path, agent, "C:/Local/Monitor.exe");
+                config.SetRegistered(true);
+                var first = File.ReadAllText(path);
+                config.SetRegistered(true);
+                Check(config.Registered() && first == File.ReadAllText(path) && first.Contains("prior") &&
+                    first.Contains(agent == "codex" ? "Interrupt" : "PostToolUseFailure"), agent + " registration merges once");
+                config.SetRegistered(false);
+                Check(!config.Registered() && JsonNode.DeepEquals(JsonNode.Parse(original), JsonNode.Parse(File.ReadAllText(path))),
+                    agent + " removal preserves user hooks");
+                File.WriteAllText(path, "{");
+                try { config.SetRegistered(true); }
+                catch (JsonException) { }
+                Check(File.ReadAllText(path) == "{", agent + " invalid file not overwritten");
+            }
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    private static void Check(bool condition, string name)
+    {
+        if (!condition) throw new Exception($"Failed: {name}");
+        Console.WriteLine($"PASS {name}");
+    }
+}

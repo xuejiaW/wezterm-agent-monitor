@@ -26,6 +26,7 @@ internal sealed record AppearanceSettings
 internal sealed record AppSettings
 {
     public int Version { get; init; } = 1;
+    public bool RefineStatus { get; init; } = true;
     public AppLanguage Language { get; init; } = AppLanguage.System;
     public InteractionSettings Interaction { get; init; } = new();
     public AppearanceSettings Appearance { get; init; } = new();

@@ -50,6 +50,7 @@ await ActivationTests.Run();
 SettingsTests.Run();
 PaneActivityTests.Run();
 BarPresentationTests.Run();
+AgentEventTests.Run();
 
 if (OperatingSystem.IsWindows())
     Console.WriteLine($"Current desktop: show = {WindowsCoverageMonitor.ShouldShow()}");

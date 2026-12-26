@@ -11,6 +11,9 @@
     <Compile Include="../UiText.cs" Link="UiText.cs" />
     <EmbeddedResource Include="../Resources/UiText.resx" LogicalName="WezTermAgentMonitor.Resources.UiText.resources" />
     <EmbeddedResource Include="../Resources/UiText.zh.resx" LogicalName="WezTermAgentMonitor.Resources.UiText.zh.resources" />
+    <Compile Include="../AgentEvents.cs" Link="AgentEvents.cs" />
+    <Compile Include="../StatusResolver.cs" Link="StatusResolver.cs" />
+    <Compile Include="../HookConfig.cs" Link="HookConfig.cs" />
     <Compile Include="../AppSettings.cs" Link="AppSettings.cs" />
     <Compile Include="../SettingsService.cs" Link="SettingsService.cs" />
     <Compile Include="../ActivationService.cs" Link="ActivationService.cs" />

@@ -69,4 +69,17 @@
   <data name="DurationHour" xml:space="preserve"><value>h</value></data>
   <data name="DurationMinute" xml:space="preserve"><value>m</value></data>
   <data name="DurationSecond" xml:space="preserve"><value>s</value></data>
+  <data name="Approval" xml:space="preserve"><value>Approval needed</value></data>
+  <data name="Question" xml:space="preserve"><value>Answer needed</value></data>
+  <data name="Completed" xml:space="preserve"><value>Turn ended</value></data>
+  <data name="Interrupted" xml:space="preserve"><value>Interrupted</value></data>
+  <data name="Failed" xml:space="preserve"><value>Turn failed</value></data>
+  <data name="Detection" xml:space="preserve"><value>Status detection</value></data>
+  <data name="Refine" xml:space="preserve"><value>Refine terminal detection</value></data>
+  <data name="TerminalSignal" xml:space="preserve"><value>Terminal signal</value></data>
+  <data name="AddHooks" xml:space="preserve"><value>Add hooks</value></data>
+  <data name="RemoveHooks" xml:space="preserve"><value>Remove hooks</value></data>
+  <data name="HookProblem" xml:space="preserve"><value>Cannot access hooks. Check the file format and permissions.</value></data>
+  <data name="HookInfo" xml:space="preserve"><value>Optional. Adds local commands to your user configuration. Only status and routing metadata are forwarded. No conversation or command text is saved.</value></data>
+  <data name="HookReview" xml:space="preserve"><value>Review new entries in Codex with /hooks. For Claude Code, check /hooks in a new session.</value></data>
 </root>

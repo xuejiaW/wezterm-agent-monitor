@@ -8,6 +8,7 @@ internal enum Group { Pending, Working, Idle, Other, Stale }
 internal sealed record DetailRow(ActivationTarget Target, string Title, string Subtitle, string Color,
     string Hint, Group Group, long? Since, bool Unread, string Status, long? Finished, string Header = "") : INotifyPropertyChanged
 {
+    public bool IsWorking => Status == "working";
     public bool ShowHeader => Header.Length > 0;
     public string Badge => UiText.Unread;
     [JsonIgnore] public string Time { get; private set; } = "";
@@ -17,7 +18,7 @@ internal sealed record DetailRow(ActivationTarget Target, string Title, string S
     public void Tick(long now)
     {
         var time = Since is long at ? Duration(now - at) : "";
-        if (Status == "idle" && Finished is long end)
+        if (Status is "idle" or "completed" && Finished is long end)
             time = string.Format(UiText.FinishedAgo, Duration(now - end));
         if (time == Time) return;
         Time = time;
@@ -33,7 +34,7 @@ internal sealed record DetailRow(ActivationTarget Target, string Title, string S
     };
 }
 
-internal sealed record Counts(int Waiting, int Working, int Idle, int Terminals, int Stale, int Unread);
+internal sealed record Counts(int Waiting, int Working, int Idle, int Terminals, int Stale, int Unread, int Approval = 0, int Errors = 0);
 
 internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailRow[] Details)
 {
@@ -44,7 +45,7 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
     {
         var tabs = new List<DisplayTab>();
         var rows = new List<DetailRow>();
-        int waiting = 0, working = 0, idle = 0, terminals = 0, expired = 0, unread = 0;
+        int waiting = 0, working = 0, idle = 0, terminals = 0, expired = 0, unread = 0, approvals = 0, errors = 0;
         var multiple = snapshots.Count > 1;
         var severalPublishers = snapshots.Select(s => s.Snapshot.PublisherId).Distinct().Skip(1).Any();
         foreach (var (snapshot, stale) in snapshots)
@@ -53,7 +54,7 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
             var context = $"{snapshot.Workspace} · {UiText.Window} {window}".TrimStart(' ', '·');
             foreach (var tab in snapshot.Tabs.Where(settings.Appearance.Includes))
             {
-                var title = string.IsNullOrWhiteSpace(tab.Title) ? UiText.Terminal : tab.Title;
+                var title = DisplayTitle(tab);
                 var target = new ActivationTarget(snapshot.PublisherId, snapshot.SessionId, snapshot.WindowId, tab.TabId);
                 var location = $"{context} · {tab.Index}: {title}";
                 var gesture = settings.Interaction;
@@ -73,11 +74,14 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
                     var status = stale ? "stale" : pane.Status;
                     var group = status switch
                     {
-                        "waiting" => Group.Pending, "working" => Group.Working, "idle" => Group.Idle,
+                        "approval" or "question" or "waiting" or "error" => Group.Pending,
+                        "working" => Group.Working, "idle" or "completed" or "interrupted" => Group.Idle,
                         "stale" => Group.Stale, _ => Group.Other
                     };
                     switch (group)
                     {
+                        case Group.Pending when status == "approval": approvals++; break;
+                        case Group.Pending when status == "error": errors++; break;
                         case Group.Pending: waiting++; break;
                         case Group.Working: working++; break;
                         case Group.Idle: idle++; break;
@@ -92,16 +96,27 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
                         _ => pane.AgentType
                     };
                     var identity = pane.PaneId is int id ? $"{type} · {UiText.Pane} {id}" : type;
-                    var label = group switch
+                    var label = status switch
                     {
-                        Group.Pending => UiText.Waiting, Group.Working => UiText.Working, Group.Idle => UiText.Idle,
-                        Group.Stale => UiText.StatusOutdated, _ => UiText.AgentNotDetected
+                        "approval" => UiText.Approval, "question" => UiText.Question, "error" => UiText.Failed,
+                        "completed" => UiText.Completed, "interrupted" => UiText.Interrupted,
+                        "waiting" => UiText.Waiting, "working" => UiText.Working, "idle" => UiText.Idle,
+                        "stale" => UiText.StatusOutdated, _ => UiText.AgentNotDetected
                     };
-                    var color = stale ? InactiveColor : SafeColor(pane.Color);
-                    var hint = Hint($"{location}\n{identity} · {label}" + (hasUnread ? " · " + UiText.Unread : ""),
+                    var color = status switch
+                    {
+                        "stale" => InactiveColor, "approval" => "#FF994C", "question" => "#E5C07B",
+                        "error" => "#FF697A", "completed" or "interrupted" => "#61AFEF",
+                        "working" when pane.Resolved != null => "#98C379",
+                        "idle" when pane.Resolved != null => "#61AFEF",
+                        _ => SafeColor(pane.Color)
+                    };
+                    var source = pane.FromHook ? "Hook" : pane.Resolved != null ? UiText.TerminalSignal : "Agent Deck";
+                    var hint = Hint($"{location}\n{identity} · {label} · {source}" + (hasUnread ? " · " + UiText.Unread : ""),
                         pane.PaneId.HasValue);
-                    dots.Add(new DisplayDot(color, hint, pane.PaneId));
+                    dots.Add(new DisplayDot(color, hint, pane.PaneId, status == "working"));
                     var subtitle = $"{tab.Index} · {identity}";
+                    if (group == Group.Pending || status is "completed" or "interrupted") subtitle = $"{label} · {subtitle}";
                     if (multiple) subtitle += $" · {context}";
                     if (hasUnread && group == Group.Idle) group = Group.Pending;
                     rows.Add(new DetailRow(target with { PaneId = pane.PaneId }, title, subtitle, color, hint,
@@ -113,9 +128,9 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
             }
         }
 
-        var counts = new Counts(waiting, working, idle, terminals, expired, unread);
+        var counts = new Counts(waiting, working, idle, terminals, expired, unread, approvals, errors);
         var details = rows.Where(row => !pendingOnly || row.Group == Group.Pending || row.Unread)
-            .OrderBy(row => row.Group).ThenBy(row => row.Status == "waiting" ? 0 : 1)
+            .OrderBy(row => row.Group).ThenBy(row => row.Status is "waiting" or "approval" or "question" or "error" ? 0 : 1)
             .ThenBy(row => row.Since ?? long.MaxValue)
             .GroupBy(row => row.Group).SelectMany(group =>
             {
@@ -127,6 +142,18 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
                 return group.Select((row, index) => index == 0 ? row with { Header = $"{name}  ·  {group.Count()}" } : row);
             });
         return new BarPresentation(tabs.ToArray(), counts, details.ToArray());
+    }
+
+    private static string DisplayTitle(TabSnapshot tab)
+    {
+        var title = tab.Title;
+        // Codex repaints a Braille spinner faster than the snapshot cadence.
+        // Only remove it from a pane-derived title, never from a named tab.
+        if (tab.TitlePaneId is int source && title is { Length: >= 2 } &&
+            "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏".Contains(title[0]) && char.IsWhiteSpace(title[1]) &&
+            tab.Panes.Any(p => p.PaneId == source && p.AgentType == "codex"))
+            title = title[2..].TrimStart();
+        return string.IsNullOrWhiteSpace(title) ? UiText.Terminal : title;
     }
 
     private static string SafeColor(string value) =>

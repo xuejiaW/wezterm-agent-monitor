@@ -37,6 +37,40 @@ public partial class SettingsWindow : Window
         ShowEmptyLabel.Text = UiText.ShowEmpty;
         DefaultsButton.Content = UiText.Defaults;
         DoneButton.Content = UiText.Done;
+        DetectionHeader.Text = UiText.Detection;
+        RefineLabel.Text = UiText.Refine;
+        HookInfo.Text = UiText.HookInfo;
+        UpdateHooks();
+    }
+
+    private void ToggleHooks(object? sender, RoutedEventArgs e) => UpdateHooks(sender as Button);
+
+    private void UpdateHooks(Button? toggle = null)
+    {
+        HookMessage.IsVisible = false;
+        var failed = false;
+        var any = false;
+        foreach (var (button, agent) in new[] { (CodexHooks, "codex"), (ClaudeHooks, "claude") })
+        {
+            try
+            {
+                var config = HookConfig.User(agent);
+                if (button == toggle) config.SetRegistered(!config.Registered());
+                var registered = config.Registered();
+                any |= registered;
+                button.Content = registered ? UiText.RemoveHooks : UiText.AddHooks;
+                button.IsEnabled = true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
+                System.Text.Json.JsonException or InvalidOperationException or InvalidDataException or ArgumentException)
+            {
+                button.IsEnabled = false;
+                button.Content = UiText.AddHooks;
+                failed = true;
+            }
+        }
+        HookMessage.IsVisible = any || failed;
+        HookMessage.Text = failed ? UiText.HookProblem : UiText.HookReview;
     }
 
     private void Render()
@@ -52,6 +86,7 @@ public partial class SettingsWindow : Window
         Languages.SelectedIndex = (int)settings.Language;
         var interaction = settings.Interaction;
         EnableClick.IsChecked = interaction.ClickToActivate;
+        RefineStatus.IsChecked = settings.RefineStatus;
         ModifierRow.IsEnabled = interaction.ClickToActivate;
         ModifierRow.Opacity = interaction.ClickToActivate ? 1 : 0.5;
         Modifiers.SelectedIndex = (int)interaction.Modifier;
@@ -83,6 +118,7 @@ public partial class SettingsWindow : Window
             Layouts.SelectedIndex < 0 || VisibilityModes.SelectedIndex < 0) return;
         _settings.Save(new AppSettings
         {
+            RefineStatus = RefineStatus.IsChecked == true,
             Language = (AppLanguage)Languages.SelectedIndex,
             Interaction = new InteractionSettings
             {

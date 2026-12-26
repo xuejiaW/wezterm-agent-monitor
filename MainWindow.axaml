@@ -8,7 +8,30 @@
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         PointerPressed="OnBarPressed" PointerMoved="OnBarMoved"
         PointerReleased="OnBarReleased" PointerCaptureLost="OnBarCaptureLost">
+    <Window.Resources>
+        <DataTemplate x:Key="StatusIndicator">
+            <Grid Width="12" Height="12" VerticalAlignment="Center" IsHitTestVisible="False">
+                <Ellipse Width="8" Height="8" Fill="{Binding Color}" IsVisible="{Binding !IsWorking}" />
+                <Ellipse Width="5" Height="5" Fill="{Binding Color}" IsVisible="{Binding IsWorking}" />
+                <Path Width="12" Height="12" Classes.spinning="{Binding IsWorking}"
+                      IsVisible="{Binding IsWorking}" Stroke="{Binding Color}" StrokeThickness="1.5"
+                      StrokeLineCap="Round" Data="M6,1 A5,5 0 1 1 1,6" />
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
     <Window.Styles>
+        <Style Selector="Path.spinning">
+            <Style.Animations>
+                <Animation Duration="0:0:1" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
         <Style Selector="Border.tab">
             <Setter Property="Background" Value="#FF303742" />
         </Style>
@@ -28,6 +51,12 @@
         </Style>
         <Style Selector="Border.summary:pointerover">
             <Setter Property="Background" Value="#39475C" />
+        </Style>
+        <Style Selector="Path#Chevron">
+            <Setter Property="Stroke" Value="#B4C3D8" />
+        </Style>
+        <Style Selector="Button#DetailsButton:pointerover Path#Chevron">
+            <Setter Property="Stroke" Value="#E1EFFF" />
         </Style>
     </Window.Styles>
     <Border Name="Surface" Background="#F2222730" BorderBrush="#FF495260" BorderThickness="1"
@@ -50,14 +79,14 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding IndexLabel}" Foreground="#FFD5DBE4"
                                                    FontSize="12" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                        <ItemsControl ItemsSource="{Binding Dots}" VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Dots}" VerticalAlignment="Center" Margin="0,0,3,0">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Border Background="Transparent" Width="14" Height="16" ToolTip.Tip="{Binding Label}">
-                                                        <Ellipse Width="8" Height="8" Fill="{Binding Color}" />
+                                                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource StatusIndicator}" />
                                                     </Border>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
@@ -78,7 +107,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Margin="4,1" Spacing="4" ToolTip.Tip="{Binding Label}">
-                                    <Ellipse Width="8" Height="8" Fill="{Binding Color}" />
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource StatusIndicator}" />
                                     <TextBlock Text="{Binding Count}" Foreground="#ECF2FC" FontSize="13"
                                                FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </StackPanel>
@@ -87,9 +116,15 @@
                     </ItemsControl>
                 </Border>
                 <Button Name="DetailsButton" Grid.Column="4" Click="OnToggleDetails" Width="26" Height="26"
-                        Padding="0" Margin="5,0,0,0" VerticalAlignment="Center" CornerRadius="5"
+                        Padding="0" Margin="5,0,-3,0" VerticalAlignment="Center" CornerRadius="7"
+                        Background="Transparent" BorderThickness="0" Cursor="Hand"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
-                    <PathIcon Name="Chevron" Width="12" Height="7" Data="M0,0 L6,6 L12,0 L10,0 L6,4 L2,0 Z" />
+                    <Button.Resources>
+                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#354458" />
+                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#435B77" />
+                    </Button.Resources>
+                    <Path Name="Chevron" Width="16" Height="16" Data="M3,5.5 L8,10.5 L13,5.5"
+                          StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" />
                 </Button>
             </Grid>
             <TextBlock Name="MessageText" Foreground="#C4CFDC" FontSize="12" TextWrapping="Wrap"
@@ -109,7 +144,8 @@
                                     <Border Classes="detail" ToolTip.Tip="{Binding Hint}" CornerRadius="6"
                                             Padding="9,6" Margin="0,0,6,3">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
-                                            <Ellipse Height="9" Width="9" Fill="{Binding Color}" Margin="0,0,9,0" />
+                                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource StatusIndicator}"
+                                                              VerticalContentAlignment="Center" Margin="0,0,8,0" />
                                             <StackPanel Grid.Column="1" Spacing="2">
                                                 <TextBlock Text="{Binding Title}" Foreground="#F3F6FB" FontWeight="SemiBold"
                                                            FontSize="13" TextTrimming="CharacterEllipsis" />

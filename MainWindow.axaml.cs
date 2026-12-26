@@ -11,7 +11,7 @@ namespace WezTermAgentMonitor;
 
 public partial class MainWindow : Window, IDisposable
 {
-    private sealed record Counter(string Color, int Count, string Label);
+    private sealed record Counter(string Color, int Count, string Label, bool IsWorking = false);
     private BarLayout _collapsed = BarLayout.Standard;
     private readonly MenuItem _details = new();
     private bool _summaryPressed;
@@ -21,6 +21,8 @@ public partial class MainWindow : Window, IDisposable
     internal bool Expanded => Settings.Current.Appearance.Layout == BarLayout.Expanded;
     private readonly IDesktopPlatform _platform;
     private readonly SnapshotStore _store;
+    private readonly AgentInbox _inbox = new();
+    private readonly StatusResolver _resolver = new();
     private readonly PaneTracker _tracker = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly string _positionPath;
@@ -68,6 +70,7 @@ public partial class MainWindow : Window, IDisposable
             Settings.Refresh();
             Refresh();
         };
+        _ = _inbox.ListenAsync(_store.ListenerId, _shutdown.Token);
         _timer.Start();
     }
 
@@ -110,6 +113,7 @@ public partial class MainWindow : Window, IDisposable
         TabScroll.IsVisible = appearance.Layout == BarLayout.Standard;
         Summary.IsVisible = !TabScroll.IsVisible;
         ExpandedPanel.IsVisible = Expanded;
+        ReleaseHiddenIndicators();
         PendingOnly.Content = UiText.PendingOnly;
         _details.Header = Expanded ? UiText.Collapse : UiText.Expand;
         ToolTip.SetTip(DetailsButton, _details.Header);
@@ -122,6 +126,27 @@ public partial class MainWindow : Window, IDisposable
         if (_timer.IsEnabled) Refresh();
     }
 
+    // Detach animated templates when switching layouts or hiding the bar.
+    private void ReleaseHiddenIndicators()
+    {
+        if (!IsVisible || !TabScroll.IsVisible)
+        {
+            TabsControl.ItemsSource = null;
+            _lastDisplay = "";
+        }
+        if (!IsVisible || !Summary.IsVisible)
+        {
+            Counters.ItemsSource = null;
+            _lastCounts = null;
+        }
+        if (!IsVisible || !Expanded)
+        {
+            Rows.ItemsSource = null;
+            _visibleRows = [];
+            _lastDetails = "";
+        }
+    }
+
     private void Refresh()
     {
         var now = DateTime.UtcNow;
@@ -132,7 +157,9 @@ public partial class MainWindow : Window, IDisposable
         {
             _store.Heartbeat(now);
             snapshots = _store.Read(now);
-            _tracker.Observe(snapshots, new DateTimeOffset(now).ToUnixTimeSeconds());
+            var time = new DateTimeOffset(now);
+            _resolver.Apply(snapshots, _inbox.Drain(), time.ToUnixTimeMilliseconds(), Settings.Current.RefineStatus);
+            _tracker.Observe(snapshots, time.ToUnixTimeSeconds());
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
@@ -142,7 +169,11 @@ public partial class MainWindow : Window, IDisposable
         if (visibility == BarVisibility.Hidden ||
             (visibility == BarVisibility.Auto && !_dragging && now >= _messageUntil && !_platform.ShouldShow(hasFreshTabs)))
         {
-            if (IsVisible) Hide();
+            if (IsVisible)
+            {
+                Hide();
+                ReleaseHiddenIndicators();
+            }
             return;
         }
 
@@ -172,9 +203,11 @@ public partial class MainWindow : Window, IDisposable
             var counters = new List<Counter>
             {
                 new("#E5C07B", c.Waiting, UiText.Waiting),
-                new("#98C379", c.Working, UiText.Working),
+                new("#98C379", c.Working, UiText.Working, c.Working > 0),
                 new("#61AFEF", c.Idle, UiText.Idle)
             };
+            if (c.Approval > 0) counters.Insert(0, new("#FF994C", c.Approval, UiText.Approval));
+            if (c.Errors > 0) counters.Insert(0, new("#FF697A", c.Errors, UiText.Failed));
             if (c.Unread > 0) counters.Add(new("#D997EB", c.Unread, UiText.Unread));
             if (c.Terminals > 0) counters.Add(new("#9099A8", c.Terminals, UiText.Terminal));
             if (c.Stale > 0) counters.Add(new("#E58C83", c.Stale, UiText.Outdated));

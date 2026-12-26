@@ -49,6 +49,45 @@ local function viewed_pane(window)
   if gui and gui:is_focused() then return window:active_tab():active_pane():pane_id() end
 end
 
+-- Keep terminal output inside WezTerm. Only an allowlisted classification leaves
+-- this process. The caller's status and color remain available as the fallback.
+function M.classify(agent, title, text)
+  local lines = {}
+  for line in text:gmatch('[^\r\n]+') do
+    local trimmed = line:lower():gsub('^\x1b%[[%d;]*m', ''):gsub('\194\160', ' '):match('^%s*(.-)%s*$')
+    if trimmed ~= '' then lines[#lines + 1] = trimmed end
+  end
+  local recent = table.concat(lines, '\n', math.max(1, #lines - 9))
+  local footer = table.concat(lines, '\n', math.max(1, #lines - 3))
+  local choice = footer:find('esc to cancel', 1, true) or footer:find('esc to deny', 1, true)
+      or footer:find('enter to select', 1, true) or footer:find('enter to confirm', 1, true)
+  local approve = recent:find('would you like to run', 1, true) or recent:find('allow command?', 1, true)
+      or recent:find('yes, and don', 1, true) or recent:find('yes, allow', 1, true)
+      or recent:find('do you want to proceed?', 1, true)
+  if choice and approve then return 'approval' end
+  if choice and (recent:find('type your own answer', 1, true) or recent:find('question %d+/%d+')
+      or recent:find('enter to submit answer', 1, true)) then return 'question' end
+  if agent == 'codex' and title:match('^%s*\226[\160-\163][\128-\191]%s') then return 'working' end
+  if agent == 'claude' then
+    for _, glyph in ipairs({ '·', '✢', '✳', '✶', '✻', '✽', '❋' }) do
+      for i = math.max(1, #lines - 5), #lines do
+        local line = lines[i]
+        if line:sub(1, #glyph) == glyph and (line:find('…', 1, true)
+            or line:find('waiting for %d+ background agents? to finish')) then return 'working' end
+      end
+    end
+  end
+  if footer:find('esc to interrupt', 1, true) or footer:find('waiting for background terminal', 1, true)
+      or footer:find('%d+%s+tasks?%s*%([^%)]-in progress') then return 'working' end
+  if not choice and (footer:match('^›%s*$') or footer:match('\n›%s*$')
+      or footer:match('^❯%s*$') or footer:match('\n❯%s*$')) then return 'idle' end
+end
+
+local function pane_signal(pane, agent)
+  if agent ~= 'codex' and agent ~= 'claude' then return nil end
+  return M.classify(agent, pane:get_title() or '', pane:get_lines_as_text(12) or '')
+end
+
 local function publish_window(window, now, listener, agent_deck, effective_status, status_color, refresh)
   local window_id = window:window_id()
   if last_write[window_id] == now then return end
@@ -56,9 +95,11 @@ local function publish_window(window, now, listener, agent_deck, effective_statu
   local tabs = {}
   for index, tab in ipairs(window:tabs()) do
     local title = tab:get_title()
+    local title_pane_id
     if not title or title == '' then
       local active = tab:active_pane()
       title = active and active:get_title() or ''
+      title_pane_id = active and active:pane_id() or nil
     end
     local panes = {}
     for _, pane in ipairs(tab:panes()) do
@@ -67,12 +108,14 @@ local function publish_window(window, now, listener, agent_deck, effective_statu
       local state = agent_deck.get_agent_state(pane_id)
       if state then
         local status = effective_status(pane_id, state)
+        local detected, signal = pcall(pane_signal, pane, state.agent_type)
         table.insert(panes, { pane_id = pane_id, agent_type = state.agent_type,
+          signal = detected and signal or nil,
           status = status, color = status_color(status) })
       end
     end
     if #panes == 0 then table.insert(panes, { status = 'inactive', color = status_color('inactive') }) end
-    table.insert(tabs, { tab_id = tab:tab_id(), index = index, title = title, panes = panes })
+    table.insert(tabs, { tab_id = tab:tab_id(), index = index, title = title, title_pane_id = title_pane_id, panes = panes })
   end
 
   local payload = wezterm.json_encode({

@@ -4,6 +4,7 @@ internal static class BarPresentationTests
 {
     public static void Run()
     {
+        CheckSpinner();
         var tracker = new PaneTracker();
         var settings = new AppSettings();
         var tab = new TabSnapshot { TabId = 5, Title = new string('长', 400), Index = 1 };
@@ -56,6 +57,32 @@ internal static class BarPresentationTests
         snapshot.UpdatedAt++;
         tracker.Observe([(snapshot, false)], 105);
         Check(Render(true).Details.Length == 2, "viewing completed pane removes it from pending");
+    }
+
+    private static void CheckSpinner()
+    {
+        var pane = new PaneSnapshot { PaneId = 0, AgentType = "codex", Status = "working" };
+        var tab = new TabSnapshot { Title = "⠙ Task", TitlePaneId = 0, Panes = [pane] };
+        var snapshot = new StatusSnapshot { Tabs = [tab] };
+        BarPresentation Render(bool stale = false) =>
+            BarPresentation.Build([(snapshot, stale)], new PaneTracker(), new AppSettings(), false);
+
+        var model = Render();
+        Check(model.Tabs.Single().Title == "Task" && model.Details.Single().Title == "Task" &&
+            model.Tabs.Single().Dots.Single().IsWorking && model.Details.Single().IsWorking,
+            "working panes use a local indicator instead of a sampled title frame");
+        tab.Title = "⠇ Task";
+        Check(Render().Tabs.Single().Hint == model.Tabs.Single().Hint, "spinner frames do not churn tab tooltips");
+        Check(!Render(true).Details.Single().IsWorking && !Render(true).Tabs.Single().Dots.Single().IsWorking,
+            "stale snapshots stop spinning");
+        pane.Status = "waiting";
+        Check(!Render().Details.Single().IsWorking && Render().Counts.Working == 0,
+            "status rather than title drives animation");
+        tab.TitlePaneId = null;
+        Check(Render().Tabs.Single().Title == tab.Title, "explicit titles and legacy snapshots stay intact");
+        tab.TitlePaneId = 0;
+        pane.AgentType = "claude";
+        Check(Render().Tabs.Single().Title == tab.Title, "other agents retain their titles");
     }
 
     private static void Check(bool condition, string name)

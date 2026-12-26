@@ -16,7 +16,9 @@ on Windows and macOS.
 | --- | --- |
 | Green | Working |
 | Blue | Idle |
-| Yellow | Waiting for input |
+| Orange | Permission requested |
+| Yellow | Waiting for input or an answer |
+| Red | Explicit turn failure, when reported |
 | Gray | Last update expired |
 
 Hold **Ctrl** on Windows or **Command** on macOS and click a tab number or title to return to its active pane. Click a status dot with the same modifier to focus that pane, even in another WezTerm workspace. An empty placeholder selects the tab. Drag anywhere on the bar to move it. The app remembers its position.
@@ -42,6 +44,10 @@ Right-click the bar or use the system tray (Windows) or menu bar (macOS) to open
 - Choose Automatic, Always or Never, adjust opacity from 20% to 100%, and filter out tabs without agents. If hidden, reopen Settings from the tray or menu bar.
 
 The editor and the bar share `settings.json` under `%LOCALAPPDATA%\WezTermStatusFloat` on Windows or `~/Library/Application Support/WezTermStatusFloat` on macOS. You can edit it while the app runs. The last valid configuration stays active if an edit is invalid. Restore defaults leaves the saved position intact.
+
+## Optional status events
+
+Under **Settings → Status detection**, enable or remove Codex and Claude Code hooks separately. Register only from a stable installation path. Review the new entries with `/hooks` in Codex and check Claude Code in a new session. [Setup, limits and removal](docs/status-events.md). The terminal detector works without hooks and can be disabled independently.
 
 ## Get started
 
