@@ -23,8 +23,8 @@ jobs:
             runner: macos-15
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Test coverage detection and snapshots
@@ -42,12 +42,12 @@ jobs:
           ./macos/build.sh ${{ matrix.rid }}
           app="$HOME/Applications/WezTermAgentMonitor.app"
           codesign --verify --strict "$app"
-          lipo -verify_arch "${{ matrix.arch }}" "$app/Contents/MacOS/WezTermAgentMonitor"
+          lipo "$app/Contents/MacOS/WezTermAgentMonitor" -verify_arch "${{ matrix.arch }}"
           mkdir package
           ditto "$app" package/WezTermAgentMonitor.app
           cp -R wezterm package/
           ditto -c -k --sequesterRsrc package WezTermAgentMonitor-${{ matrix.rid }}.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: WezTermAgentMonitor-${{ matrix.rid }}
           path: WezTermAgentMonitor-${{ matrix.rid }}.zip
