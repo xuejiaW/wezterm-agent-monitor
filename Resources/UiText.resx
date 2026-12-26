@@ -78,7 +78,8 @@
   <data name="Refine" xml:space="preserve"><value>Refine terminal detection</value></data>
   <data name="TerminalSignal" xml:space="preserve"><value>Terminal signal</value></data>
   <data name="StartAtLogin" xml:space="preserve"><value>Start at login</value></data>
-  <data name="LoginHint" xml:space="preserve"><value>Start the bar when you sign in. Your visibility settings still apply. WezTerm stays closed until you open it.</value></data>
+  <data name="LoginHint" xml:space="preserve"><value>Start the bar when you sign in without opening WezTerm.</value></data>
+  <data name="HookHeader" xml:space="preserve"><value>Agent hooks</value></data>
   <data name="LoginProblem" xml:space="preserve"><value>Cannot read or change the login item. Check the installation path and permissions.</value></data>
   <data name="LoginApproval" xml:space="preserve"><value>Allow the app in System Settings → General → Login Items &amp; Extensions.</value></data>
   <data name="LoginConflict" xml:space="preserve"><value>A login item with this name uses a different path or arguments. Check that entry first.</value></data>
@@ -90,4 +91,11 @@
   <data name="HookProblem" xml:space="preserve"><value>Cannot access hooks. Check the file format and permissions.</value></data>
   <data name="HookInfo" xml:space="preserve"><value>Optional. Adds local commands to your user configuration. Only status and routing metadata are forwarded. No conversation or command text is saved.</value></data>
   <data name="HookReview" xml:space="preserve"><value>Review new entries in Codex with /hooks. For Claude Code, check /hooks in a new session.</value></data>
+  <data name="General" xml:space="preserve"><value>General</value></data>
+  <data name="FloatingBar" xml:space="preserve"><value>Floating bar</value></data>
+  <data name="Theme" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="AutoSave" xml:space="preserve"><value>Changes are saved automatically</value></data>
+  <data name="RefineHint" xml:space="preserve"><value>Use terminal titles and recent output to refine Agent Deck status.</value></data>
 </root>

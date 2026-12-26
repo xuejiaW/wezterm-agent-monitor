@@ -1,131 +1,346 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="WezTermAgentMonitor.SettingsWindow"
-        Width="500" SizeToContent="Height" CanResize="False" MaxHeight="680"
-        WindowStartupLocation="CenterScreen" Background="#191D25"
-        Icon="/Assets/terminal.png">
+        Width="860" Height="574" MinWidth="720" MinHeight="420"
+        FontFamily="Microsoft YaHei UI, PingFang SC, Segoe UI"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Canvas}"
+        Foreground="{DynamicResource Ink}" FontSize="14" Icon="/Assets/terminal.png">
+    <Window.Resources>
+        <DataTemplate x:Key="LightPreview">
+            <Canvas Width="180" Height="90">
+                <Rectangle Width="180" Height="90" Fill="#D5E8FC" />
+                <Path Fill="#B2C9F9" Data="M0,24 C50,20 76,94 180,20 L180,90 0,90 Z" />
+                <Path Fill="#92ACEE" Data="M0,74 C72,83 118,23 180,44 L180,90 0,90 Z" />
+                <Border Canvas.Left="28" Canvas.Top="31" Width="124" Height="28" CornerRadius="7"
+                        Background="White" BoxShadow="0 2 6 0 #28091437">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="#32AD78" />
+                        <Border Width="32" Height="5" CornerRadius="2" Background="#727F9D" />
+                        <Ellipse Width="7" Height="7" Fill="#458AEF" />
+                        <Border Width="32" Height="5" CornerRadius="2" Background="#727F9D" />
+                    </StackPanel>
+                </Border>
+            </Canvas>
+        </DataTemplate>
+        <DataTemplate x:Key="DarkPreview">
+            <Canvas Width="180" Height="90">
+                <Rectangle Width="180" Height="90" Fill="#2B3359" />
+                <Path Fill="#535D9F" Data="M0,24 C50,20 76,94 180,20 L180,90 0,90 Z" />
+                <Path Fill="#394581" Data="M0,74 C72,83 118,23 180,44 L180,90 0,90 Z" />
+                <Border Canvas.Left="28" Canvas.Top="31" Width="124" Height="28" CornerRadius="7"
+                        Background="#24262C" BoxShadow="0 2 6 0 #28091437">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="#82D9AA" />
+                        <Border Width="32" Height="5" CornerRadius="2" Background="#A9AFC1" />
+                        <Ellipse Width="7" Height="7" Fill="#86BAFF" />
+                        <Border Width="32" Height="5" CornerRadius="2" Background="#A9AFC1" />
+                    </StackPanel>
+                </Border>
+            </Canvas>
+        </DataTemplate>
+    </Window.Resources>
     <Window.Styles>
         <Style Selector="TextBlock.label">
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="#EBEFF6" />
-        </Style>
-        <Style Selector="TextBlock.heading">
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#B3D6FF" />
-            <Setter Property="Margin" Value="2,4,0,0" />
-        </Style>
-        <Style Selector="TextBlock.hint">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="#B5C0D0" />
+            <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-        <Style Selector="Border.group">
-            <Setter Property="Background" Value="#252B36" />
-            <Setter Property="BorderBrush" Value="#38404D" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="9" />
-            <Setter Property="Padding" Value="16,12" />
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,22" />
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Foreground" Value="{DynamicResource Secondary}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,20,0,0" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="20" />
+            <Setter Property="Foreground" Value="{DynamicResource Secondary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.rule">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource Line}" />
+        </Style>
+        <Style Selector="Grid.row">
+            <Setter Property="Margin" Value="0,16" />
+            <Setter Property="ColumnSpacing" Value="22" />
+            <Setter Property="MinHeight" Value="32" />
+        </Style>
+        <Style Selector="StackPanel#BarPage Grid.row">
+            <Setter Property="Margin" Value="0,10" />
+        </Style>
+        <Style Selector="Grid#ModifierRow">
+            <Setter Property="Margin" Value="0,4,0,0" />
         </Style>
         <Style Selector="ComboBox">
-            <Setter Property="Width" Value="172" />
-            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Width" Value="166" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource Canvas}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+            <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="ToggleSwitch">
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="OffContent" Value="" />
             <Setter Property="OnContent" Value="" />
         </Style>
+        <Style Selector="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="9"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover">
+            <Setter Property="Background" Value="{DynamicResource Hover}" />
+        </Style>
+        <Style Selector="ListBox#Navigation ListBoxItem">
+            <Setter Property="Padding" Value="13,11" />
+            <Setter Property="Margin" Value="0,2" />
+        </Style>
+        <Style Selector="ListBox#Navigation ListBoxItem:selected">
+            <Setter Property="Background" Value="{DynamicResource Selection}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="ListBox#Themes ListBoxItem">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style Selector="ListBox#Themes ListBoxItem:selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource FocusBlue}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="ListBoxItem:focus-visible">
+            <Setter Property="Background" Value="{DynamicResource Hover}" />
+        </Style>
+        <Style Selector="Path.symbol">
+            <Setter Property="Stroke" Value="{DynamicResource Ink}" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+            <Setter Property="StrokeThickness" Value="1.55" />
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+        </Style>
     </Window.Styles>
-    <DockPanel Margin="22,18">
-        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,18,0,0">
-            <Button Name="DefaultsButton" Click="RestoreDefaults" Background="Transparent" />
-            <Button Name="DoneButton" Grid.Column="1" Classes="accent" MinWidth="96"
-                    HorizontalContentAlignment="Center" Click="Done" IsDefault="True" />
-        </Grid>
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="10">
-                <TextBlock Name="ErrorText" TextWrapping="Wrap" Foreground="#FFBF80" />
-                <StackPanel Name="Fields" Margin="0,0,8,0" Spacing="10">
-                    <Border Classes="group">
-                        <StackPanel Spacing="10">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Name="LanguageLabel" Classes="label" />
-                                <ComboBox Name="Languages" Grid.Column="1" SelectionChanged="ChoiceChanged" />
-                            </Grid>
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Name="LoginLabel" Classes="label" />
-                                <ToggleSwitch Name="StartAtLogin" Grid.Column="1" IsCheckedChanged="LoginChanged" />
-                            </Grid>
-                            <TextBlock Name="LoginHint" Classes="hint" />
-                        </StackPanel>
+    <Grid ColumnDefinitions="198,*">
+        <Border Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,*,Auto" Margin="12,29,12,16">
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0,0,24">
+                    <Border Background="{DynamicResource Ink}" CornerRadius="8" Width="30" Height="30">
+                        <Path Data="M2,4 L8,10 2,16 M10,16 L18,16" Width="20" Height="20"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource Canvas}"
+                              StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" />
                     </Border>
-                    <TextBlock Name="InteractionHeader" Classes="heading" />
-                    <Border Classes="group">
-                        <StackPanel Spacing="10">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Name="ClickLabel" Classes="label" />
-                                <ToggleSwitch Name="EnableClick" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
-                            </Grid>
-                            <Grid Name="ModifierRow" ColumnDefinitions="*,Auto">
-                                <TextBlock Name="ModifierLabel" Classes="label" />
-                                <ComboBox Name="Modifiers" Grid.Column="1" SelectionChanged="ChoiceChanged" />
-                            </Grid>
-                            <TextBlock Name="InteractionHint" Classes="hint" />
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Name="DisplayHeader" Classes="heading" />
-                    <Border Classes="group">
-                        <StackPanel Spacing="10">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Name="LayoutLabel" Classes="label" />
-                                <ComboBox Name="Layouts" Grid.Column="1" SelectionChanged="ChoiceChanged" />
-                            </Grid>
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Name="VisibilityLabel" Classes="label" />
-                                <ComboBox Name="VisibilityModes" Grid.Column="1" SelectionChanged="ChoiceChanged" />
-                            </Grid>
-                            <TextBlock Name="VisibilityHint" Classes="hint" />
-                            <Grid ColumnDefinitions="*,152,48">
-                                <TextBlock Name="OpacityLabel" Classes="label" />
-                                <Slider Name="OpacitySlider" Grid.Column="1" Minimum="20" Maximum="100"
-                                        TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OpacityChanged" />
-                                <TextBlock Name="OpacityValue" Classes="label" Grid.Column="2" HorizontalAlignment="Right" />
-                            </Grid>
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Name="ShowEmptyLabel" Classes="label" />
-                                <ToggleSwitch Name="ShowEmpty" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Name="DetectionHeader" Classes="heading" />
-                    <Border Classes="group">
-                        <StackPanel Spacing="9">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Name="RefineLabel" Classes="label" />
-                                <ToggleSwitch Name="RefineStatus" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
-                            </Grid>
-                            <TextBlock Name="HookInfo" Classes="hint" />
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Name="CodexRegistration" Classes="label" />
-                                    <TextBlock Name="CodexActivity" Classes="hint" />
-                                </StackPanel>
-                                <Button Name="CodexHooks" Grid.Column="1" Click="ToggleHooks" />
-                            </Grid>
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Name="ClaudeRegistration" Classes="label" />
-                                    <TextBlock Name="ClaudeActivity" Classes="hint" />
-                                </StackPanel>
-                                <Button Name="ClaudeHooks" Grid.Column="1" Click="ToggleHooks" />
-                            </Grid>
-                            <TextBlock Name="HookMessage" Classes="hint" IsVisible="False" />
-                        </StackPanel>
-                    </Border>
+                    <TextBlock Text="Floating" FontWeight="SemiBold" FontSize="18" VerticalAlignment="Center" />
                 </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
-    </DockPanel>
+                <ListBox Name="Navigation" Grid.Row="1" SelectedIndex="0" VerticalAlignment="Top">
+                    <ListBoxItem>
+                        <StackPanel Orientation="Horizontal" Spacing="11">
+                            <Path Classes="symbol" Data="M3,5 H6 M10,5 H17 M3,15 H10 M14,15 H17 M6,5 A2,2 0 1 0 10,5 A2,2 0 1 0 6,5 M10,15 A2,2 0 1 0 14,15 A2,2 0 1 0 10,15" />
+                            <TextBlock Name="GeneralNav" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem>
+                        <StackPanel Orientation="Horizontal" Spacing="11">
+                            <Path Classes="symbol" Data="M4,3 H16 Q18,3 18,5 V15 Q18,17 16,17 H4 Q2,17 2,15 V5 Q2,3 4,3 Z M2,8 H18 M5,5.5 H6" />
+                            <TextBlock Name="BarNav" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem>
+                        <StackPanel Orientation="Horizontal" Spacing="11">
+                            <Path Classes="symbol" Data="M1,10 H5 L8,3 L12,17 L15,10 H19" />
+                            <TextBlock Name="DetectionNav" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                </ListBox>
+                <Button Name="DefaultsButton" Grid.Row="2" Background="Transparent" BorderThickness="0"
+                        Foreground="{DynamicResource Secondary}" FontSize="13" Click="RestoreDefaults" />
+            </Grid>
+        </Border>
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+            <TextBlock Name="ErrorText" Margin="32,16,32,0" TextWrapping="Wrap" Foreground="{DynamicResource Warning}" />
+            <ScrollViewer Name="PageScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <Grid Name="Fields" Margin="34,28,34,16">
+                    <StackPanel Name="GeneralPage">
+                        <TextBlock Name="GeneralHeader" Classes="heading" />
+                        <TextBlock Name="ThemeLabel" Classes="label" Margin="0,0,0,12" />
+                        <ListBox Name="Themes" SelectionChanged="ChoiceChanged" Margin="0,0,0,22">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="3" Rows="1" /></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBoxItem Margin="0,0,7,0">
+                                <StackPanel>
+                                    <Border Height="84" CornerRadius="5" ClipToBounds="True">
+                                        <Viewbox Stretch="UniformToFill">
+                                            <Grid Width="180" Height="90">
+                                                <Canvas Clip="M0,0 L90,0 90,90 0,90 Z">
+                                                    <ContentPresenter Content="preview" ContentTemplate="{StaticResource LightPreview}" />
+                                                </Canvas>
+                                                <Canvas Clip="M90,0 L180,0 180,90 90,90 Z">
+                                                    <ContentPresenter Content="preview" ContentTemplate="{StaticResource DarkPreview}" />
+                                                </Canvas>
+                                            </Grid>
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Name="SystemTheme" HorizontalAlignment="Center" Margin="0,8,0,5" FontSize="13" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem Margin="4,0">
+                                <StackPanel>
+                                    <Border Height="84" CornerRadius="5" ClipToBounds="True">
+                                        <Viewbox Stretch="UniformToFill">
+                                            <ContentPresenter Content="preview" ContentTemplate="{StaticResource LightPreview}" />
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Name="LightTheme" HorizontalAlignment="Center" Margin="0,8,0,5" FontSize="13" />
+                                </StackPanel>
+                            </ListBoxItem>
+                            <ListBoxItem Margin="7,0,0,0">
+                                <StackPanel>
+                                    <Border Height="84" CornerRadius="5" ClipToBounds="True">
+                                        <Viewbox Stretch="UniformToFill">
+                                            <ContentPresenter Content="preview" ContentTemplate="{StaticResource DarkPreview}" />
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Name="DarkTheme" HorizontalAlignment="Center" Margin="0,8,0,5" FontSize="13" />
+                                </StackPanel>
+                            </ListBoxItem>
+                        </ListBox>
+                        <Border Classes="rule" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="LanguageLabel" Classes="label" />
+                            </StackPanel>
+                            <ComboBox Name="Languages" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                        </Grid>
+                        <Border Classes="rule" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="LoginLabel" Classes="label" />
+                                <TextBlock Name="LoginHint" Classes="hint" />
+                            </StackPanel>
+                            <ToggleSwitch Name="StartAtLogin" Grid.Column="1" IsCheckedChanged="LoginChanged" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Name="BarPage" IsVisible="False">
+                        <TextBlock Name="DisplayHeader" Classes="heading" Margin="0,0,0,4" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="LayoutLabel" Classes="label" />
+                            </StackPanel>
+                            <ComboBox Name="Layouts" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                        </Grid>
+                        <Border Classes="rule" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="VisibilityLabel" Classes="label" />
+                                <TextBlock Name="VisibilityHint" Classes="hint" />
+                            </StackPanel>
+                            <ComboBox Name="VisibilityModes" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                        </Grid>
+                        <Border Classes="rule" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="OpacityLabel" Classes="label" />
+                            </StackPanel>
+                            <Grid Grid.Column="1" ColumnDefinitions="144,52">
+                                <Slider Name="OpacitySlider" Minimum="20" Maximum="100" TickFrequency="1"
+                                        IsSnapToTickEnabled="True" ValueChanged="OpacityChanged" />
+                                <TextBlock Name="OpacityValue" Classes="label" Grid.Column="1" HorizontalAlignment="Right" />
+                            </Grid>
+                        </Grid>
+                        <Border Classes="rule" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="ShowEmptyLabel" Classes="label" />
+                            </StackPanel>
+                            <ToggleSwitch Name="ShowEmpty" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
+                        </Grid>
+                        <TextBlock Name="InteractionHeader" Classes="section" Margin="0,16,0,10" />
+                        <Border Classes="rule" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="ClickLabel" Classes="label" />
+                                <TextBlock Name="InteractionHint" Classes="hint" />
+                            </StackPanel>
+                            <ToggleSwitch Name="EnableClick" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
+                        </Grid>
+                        <Grid Classes="row" ColumnDefinitions="*,Auto" Name="ModifierRow">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="ModifierLabel" Classes="label" />
+                            </StackPanel>
+                            <ComboBox Name="Modifiers" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Name="DetectionPage" IsVisible="False">
+                        <TextBlock Name="DetectionHeader" Classes="heading" Margin="0,0,0,4" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="RefineLabel" Classes="label" />
+                                <TextBlock Name="RefineHint" Classes="hint" />
+                            </StackPanel>
+                            <ToggleSwitch Name="RefineStatus" Grid.Column="1" IsCheckedChanged="ToggleChanged" />
+                        </Grid>
+                        <TextBlock Name="HookHeader" Classes="section" Margin="0,20,0,8" />
+                        <TextBlock Name="HookInfo" Classes="hint" Margin="0,0,0,16" />
+                        <Border Classes="rule" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="CodexRegistration" Classes="label" />
+                                <TextBlock Name="CodexActivity" Classes="hint" />
+                            </StackPanel>
+                            <Button Name="CodexHooks" Grid.Column="1" Click="ToggleHooks" />
+                        </Grid>
+                        <Border Classes="rule" />
+                        <Grid Classes="row" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Name="ClaudeRegistration" Classes="label" />
+                                <TextBlock Name="ClaudeActivity" Classes="hint" />
+                            </StackPanel>
+                            <Button Name="ClaudeHooks" Grid.Column="1" Click="ToggleHooks" />
+                        </Grid>
+                        <Border Background="{DynamicResource Tile}" CornerRadius="9" Padding="14,11" Margin="0,12,0,0"
+                                Name="HookNotice" IsVisible="False">
+                            <TextBlock Name="HookMessage" Classes="hint" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+            <Grid Grid.Row="2" Margin="34,12,34,22" ColumnDefinitions="*,Auto">
+                <TextBlock Name="SaveHint" Classes="hint" VerticalAlignment="Center" />
+                <Button Name="DoneButton" Grid.Column="1" Click="Done" MinWidth="88" IsDefault="True"
+                        HorizontalContentAlignment="Center" Background="{DynamicResource Ink}" Foreground="{DynamicResource Canvas}" />
+            </Grid>
+        </Grid>
+    </Grid>
 </Window>

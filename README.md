@@ -25,7 +25,7 @@ Hold **Ctrl** on Windows or **Command** on macOS and click a tab number or title
 
 ## Bar layouts
 
-Choose **Settings → Bar layout**. The selection is saved as `appearance.layout` in `settings.json`.
+Choose **Settings → Floating bar → Bar layout**. The selection is saved as `appearance.layout` in `settings.json`.
 
 - **Standard** (default) keeps tab numbers, titles and pane dots. Hover for workspace, window and pane details.
 - **Compact** counts waiting (yellow), working (green) and idle (blue) agents. Additional counters show unread completions (purple), ordinary terminal tabs (gray) and stale entries (red). Unread is a marker on an existing agent, not an extra agent.
@@ -39,6 +39,7 @@ Durations start when the monitor observes a status. A transition from working to
 
 Right-click the bar or use the system tray (Windows) or menu bar (macOS) to open **Settings**. Changes apply immediately.
 
+- In **General → Appearance**, choose System default, Light or Dark. Settings and the floating bar share `appearance.theme` (`System`, `Light`, `Dark`). Existing configurations follow the OS until you choose a theme.
 - Choose the system language (Chinese for Chinese locales, English otherwise), Chinese or English.
 - Turn on **Start at login** to launch the monitor for the current account. Your existing visibility rules apply. The monitor never launches WezTerm.
 - Disable click navigation or choose Ctrl/Command, Alt/Option, Shift or None for a plain click. Hold the chosen key from press through release. Dragging cancels navigation.

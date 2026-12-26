@@ -25,6 +25,13 @@ public partial class SettingsWindow : Window
     {
         _settings = ((App)Avalonia.Application.Current!).Settings;
         InitializeComponent();
+        Navigation.SelectionChanged += (_, _) =>
+        {
+            GeneralPage.IsVisible = Navigation.SelectedIndex == 0;
+            BarPage.IsVisible = Navigation.SelectedIndex == 1;
+            DetectionPage.IsVisible = Navigation.SelectedIndex == 2;
+            PageScroll.ScrollToHome();
+        };
         _settings.Changed += Render;
         Activated += (_, _) => RefreshLogin();
         Closed += (_, _) => _settings.Changed -= Render;
@@ -34,6 +41,12 @@ public partial class SettingsWindow : Window
     private void Localize()
     {
         Title = UiText.SettingsTitle;
+        GeneralHeader.Text = GeneralNav.Text = UiText.General;
+        ThemeLabel.Text = UiText.Theme;
+        SystemTheme.Text = UiText.FollowSystem;
+        LightTheme.Text = UiText.Light;
+        DarkTheme.Text = UiText.Dark;
+        SaveHint.Text = UiText.AutoSave;
         LanguageLabel.Text = UiText.Language;
         LoginLabel.Text = UiText.StartAtLogin;
         RefreshLogin();
@@ -42,7 +55,7 @@ public partial class SettingsWindow : Window
         ClickLabel.Text = UiText.EnableClick;
         ModifierLabel.Text = UiText.Modifier;
         Modifiers.ItemsSource = Enum.GetValues<ClickModifier>().Select(UiText.ModifierName).ToArray();
-        DisplayHeader.Text = UiText.Display;
+        DisplayHeader.Text = BarNav.Text = UiText.FloatingBar;
         LayoutLabel.Text = UiText.Layout;
         Layouts.ItemsSource = new[] { UiText.Standard, UiText.Compact, UiText.Expanded };
         VisibilityLabel.Text = UiText.Visibility;
@@ -51,8 +64,10 @@ public partial class SettingsWindow : Window
         ShowEmptyLabel.Text = UiText.ShowEmpty;
         DefaultsButton.Content = UiText.Defaults;
         DoneButton.Content = UiText.Done;
-        DetectionHeader.Text = UiText.Detection;
+        DetectionHeader.Text = DetectionNav.Text = UiText.Detection;
         RefineLabel.Text = UiText.Refine;
+        RefineHint.Text = UiText.RefineHint;
+        HookHeader.Text = UiText.HookHeader;
         HookInfo.Text = UiText.HookInfo;
         UpdateHooks();
     }
@@ -84,7 +99,6 @@ public partial class SettingsWindow : Window
 
     private void UpdateHooks(Button? toggle = null)
     {
-        HookMessage.IsVisible = false;
         var failed = false;
         var any = false;
         foreach (var (button, label, name, agent) in new[] {
@@ -117,7 +131,7 @@ public partial class SettingsWindow : Window
                 failed = true;
             }
         }
-        HookMessage.IsVisible = any || failed;
+        HookNotice.IsVisible = any || failed;
         HookMessage.Text = failed ? UiText.HookProblem : UiText.HookReview;
     }
 
@@ -143,6 +157,7 @@ public partial class SettingsWindow : Window
             : UiText.DragHint;
 
         var appearance = settings.Appearance;
+        Themes.SelectedIndex = (int)appearance.Theme;
         Layouts.SelectedIndex = (int)appearance.Layout;
         VisibilityModes.SelectedIndex = (int)appearance.Visibility;
         VisibilityHint.IsVisible = appearance.Visibility != BarVisibility.Always;
@@ -162,7 +177,7 @@ public partial class SettingsWindow : Window
 
     private void Save()
     {
-        if (_loading || Languages.SelectedIndex < 0 || Modifiers.SelectedIndex < 0 ||
+        if (_loading || Themes.SelectedIndex < 0 || Languages.SelectedIndex < 0 || Modifiers.SelectedIndex < 0 ||
             Layouts.SelectedIndex < 0 || VisibilityModes.SelectedIndex < 0) return;
         _settings.Save(new AppSettings
         {
@@ -175,6 +190,7 @@ public partial class SettingsWindow : Window
             },
             Appearance = new AppearanceSettings
             {
+                Theme = (AppTheme)Themes.SelectedIndex,
                 Layout = (BarLayout)Layouts.SelectedIndex,
                 Visibility = (BarVisibility)VisibilityModes.SelectedIndex,
                 Opacity = Math.Round(OpacitySlider.Value) / 100,

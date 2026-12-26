@@ -56,6 +56,7 @@ public partial class MainWindow : Window, IDisposable
         _exit.Click += OnExitClicked;
         ContextMenu = new ContextMenu { Items = { _details, _open, _exit } };
         Settings.Changed += ApplySettings;
+        ActualThemeVariantChanged += (_, _) => _lastCounts = null;
         ApplySettings();
         platform.ConfigurePanel(this);
         SetInitialPosition();
@@ -189,8 +190,9 @@ public partial class MainWindow : Window, IDisposable
 
     private void UpdateTabs(IReadOnlyList<(StatusSnapshot Snapshot, bool Stale)> snapshots)
     {
+        var light = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light;
         var model = BarPresentation.Build(snapshots, _tracker, Settings.Current,
-            PendingOnly.IsChecked == true);
+            PendingOnly.IsChecked == true, light);
         if (TabScroll.IsVisible)
         {
             var display = JsonSerializer.Serialize(model.Tabs);
@@ -214,7 +216,7 @@ public partial class MainWindow : Window, IDisposable
             if (c.Unread > 0) counters.Add(new("#D997EB", c.Unread, UiText.Unread));
             if (c.Terminals > 0) counters.Add(new("#9099A8", c.Terminals, UiText.Terminal));
             if (c.Stale > 0) counters.Add(new("#E58C83", c.Stale, UiText.Outdated));
-            Counters.ItemsSource = counters;
+            Counters.ItemsSource = counters.Select(c => c with { Color = BarPresentation.IndicatorColor(c.Color, light) }).ToArray();
             _lastCounts = c;
         }
         if (Expanded)

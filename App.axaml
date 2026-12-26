@@ -1,7 +1,44 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="WezTermAgentMonitor.App"
-             RequestedThemeVariant="Dark">
+             x:Class="WezTermAgentMonitor.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="Canvas" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="Rail" Color="#F6F6F8" />
+                    <SolidColorBrush x:Key="Tile" Color="#F5F5F7" />
+                    <SolidColorBrush x:Key="Line" Color="#E8E8EC" />
+                    <SolidColorBrush x:Key="Edge" Color="#DADBE1" />
+                    <SolidColorBrush x:Key="Ink" Color="#202126" />
+                    <SolidColorBrush x:Key="Secondary" Color="#63656F" />
+                    <SolidColorBrush x:Key="Hover" Color="#EDEEF2" />
+                    <SolidColorBrush x:Key="Selection" Color="#E5E6EB" />
+                    <SolidColorBrush x:Key="FocusBlue" Color="#315CD5" />
+                    <SolidColorBrush x:Key="Warning" Color="#96520A" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#FBFBFD" />
+                    <SolidColorBrush x:Key="BarTile" Color="#F0F1F5" />
+                    <SolidColorBrush x:Key="BarHover" Color="#E2E7F5" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="Canvas" Color="#1D1E21" />
+                    <SolidColorBrush x:Key="Rail" Color="#17181A" />
+                    <SolidColorBrush x:Key="Tile" Color="#282A2E" />
+                    <SolidColorBrush x:Key="Line" Color="#36373C" />
+                    <SolidColorBrush x:Key="Edge" Color="#45464C" />
+                    <SolidColorBrush x:Key="Ink" Color="#F2F3F5" />
+                    <SolidColorBrush x:Key="Secondary" Color="#B4B6C0" />
+                    <SolidColorBrush x:Key="Hover" Color="#33353B" />
+                    <SolidColorBrush x:Key="Selection" Color="#303237" />
+                    <SolidColorBrush x:Key="FocusBlue" Color="#85A6FF" />
+                    <SolidColorBrush x:Key="Warning" Color="#FFBF80" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#202125" />
+                    <SolidColorBrush x:Key="BarTile" Color="#2C2E33" />
+                    <SolidColorBrush x:Key="BarHover" Color="#3B404F" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
     <Application.Styles>
         <FluentTheme />
     </Application.Styles>

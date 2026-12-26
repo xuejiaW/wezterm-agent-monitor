@@ -53,7 +53,7 @@ internal static class SettingsTests
             {
                 Language = AppLanguage.Chinese,
                 Interaction = new() { ClickToActivate = false, Modifier = ClickModifier.Alt },
-                Appearance = new() { Layout = BarLayout.Expanded, Opacity = 0.68, Visibility = BarVisibility.Hidden, ShowTabsWithoutAgents = false }
+                Appearance = new() { Theme = AppTheme.Dark, Layout = BarLayout.Expanded, Opacity = 0.68, Visibility = BarVisibility.Hidden, ShowTabsWithoutAgents = false }
             };
             service.Save(custom);
             service.Refresh();
@@ -72,7 +72,7 @@ internal static class SettingsTests
             }
             foreach (var json in new[] { "{", "null", """{"appearance":null}""",
                          """{"interaction":{"modifier":"Unknown"}}""", """{"appearance":{"opacity":0}}""", """{"appearance":{"layout":"Bad"}}""",
-                         """{"language":42}""", """{"version":2}""" })
+                         """{"appearance":{"theme":"invalid"}}""", """{"language":42}""", """{"version":2}""" })
             {
                 Edit(json);
                 Check(service.Error == SettingsError.Invalid && service.Current == custom && File.ReadAllText(path) == json,
@@ -85,6 +85,12 @@ internal static class SettingsTests
                 service.Current.Appearance.Opacity == defaults.Appearance.Opacity &&
                 service.Current.Interaction.CanActivate(ClickModifier.None),
                 "external edit recovers immediately with defaults for missing properties");
+            Check(service.Current.Appearance.Theme == AppTheme.System, "old settings inherit the system theme");
+            Edit("""{"appearance":{"theme":"Light"}}""");
+            Check(service.Current.Appearance.Theme == AppTheme.Light, "apply external light theme");
+            Check(BarPresentation.IndicatorColor("#98c379", true) == "#178456" &&
+                BarPresentation.IndicatorColor("#98c379", false) == "#98c379" &&
+                BarPresentation.IndicatorColor("#ABCDEF", true) == "#ABCDEF", "light status contrast and custom colors");
             service.Save(defaults);
             Check(new SettingsService(directory.FullName).Current == defaults, "restore defaults on disk");
         }

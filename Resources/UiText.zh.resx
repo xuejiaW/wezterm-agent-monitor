@@ -27,7 +27,8 @@
   <data name="SettingsTitle" xml:space="preserve"><value>WezTerm Agent Monitor 设置</value></data>
   <data name="Language" xml:space="preserve"><value>界面语言</value></data>
   <data name="StartAtLogin" xml:space="preserve"><value>开机自启动</value></data>
-  <data name="LoginHint" xml:space="preserve"><value>登录当前账户时启动悬浮栏，沿用下方的显示设置。不会启动 WezTerm。</value></data>
+  <data name="LoginHint" xml:space="preserve"><value>登录当前账户时自动启动悬浮栏，不会打开 WezTerm。</value></data>
+  <data name="HookHeader" xml:space="preserve"><value>接入 Agent 事件</value></data>
   <data name="LoginProblem" xml:space="preserve"><value>无法读取或修改登录启动项。请检查安装位置和系统权限。</value></data>
   <data name="LoginApproval" xml:space="preserve"><value>请在「系统设置 → 通用 → 登录项与扩展」中允许启动。</value></data>
   <data name="LoginConflict" xml:space="preserve"><value>同名启动项使用了其他路径或参数。请先检查原启动项。</value></data>
@@ -90,4 +91,11 @@
   <data name="HookProblem" xml:space="preserve"><value>无法读写 Hook 配置，请检查文件格式和权限。</value></data>
   <data name="HookInfo" xml:space="preserve"><value>可选。接入会在用户配置中添加本地命令。只传递状态与定位信息，不保存对话或命令正文。</value></data>
   <data name="HookReview" xml:space="preserve"><value>请在 Codex 中用 /hooks 审核新增项。Claude Code 请在新会话中用 /hooks 确认。</value></data>
+  <data name="General" xml:space="preserve"><value>通用</value></data>
+  <data name="FloatingBar" xml:space="preserve"><value>悬浮栏</value></data>
+  <data name="Theme" xml:space="preserve"><value>外观主题</value></data>
+  <data name="Light" xml:space="preserve"><value>浅色</value></data>
+  <data name="Dark" xml:space="preserve"><value>深色</value></data>
+  <data name="AutoSave" xml:space="preserve"><value>更改自动保存</value></data>
+  <data name="RefineHint" xml:space="preserve"><value>结合终端标题和最近的输出，辅助判断 Agent 的工作状态。</value></data>
 </root>

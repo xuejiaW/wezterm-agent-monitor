@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform;
+using Avalonia.Styling;
 
 namespace WezTermAgentMonitor;
 
@@ -19,10 +20,25 @@ public partial class App : Application
         _platform = platform;
         Settings = new SettingsService(platform.DataDirectory);
         UiText.SetLanguage(Settings.Current.Language);
-        Settings.Changed += () => UiText.SetLanguage(Settings.Current.Language);
+        Settings.Changed += () =>
+        {
+            UiText.SetLanguage(Settings.Current.Language);
+            ApplyTheme();
+        };
     }
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    private void ApplyTheme() => RequestedThemeVariant = Settings.Current.Appearance.Theme switch
+    {
+        AppTheme.Light => ThemeVariant.Light,
+        AppTheme.Dark => ThemeVariant.Dark,
+        _ => ThemeVariant.Default
+    };
+
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        ApplyTheme();
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {

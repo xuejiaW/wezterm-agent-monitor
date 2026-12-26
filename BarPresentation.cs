@@ -40,8 +40,16 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
 {
     private const string InactiveColor = "#5c6370";
 
+    // Give the small indicators enough contrast on white while retaining custom bridge colors.
+    internal static string IndicatorColor(string color, bool light) => !light ? color : color.ToUpperInvariant() switch
+    {
+        "#E5C07B" => "#AD7900", "#98C379" => "#178456", "#61AFEF" => "#3174CA",
+        "#FF994C" => "#CD5800", "#FF697A" => "#C9344B", "#D997EB" => "#9348B3",
+        "#9099A8" => "#697383", "#E58C83" => "#BA5851", _ => color
+    };
+
     public static BarPresentation Build(IReadOnlyList<(StatusSnapshot Snapshot, bool Stale)> snapshots,
-        PaneTracker tracker, AppSettings settings, bool pendingOnly)
+        PaneTracker tracker, AppSettings settings, bool pendingOnly, bool light = false)
     {
         var tabs = new List<DisplayTab>();
         var rows = new List<DetailRow>();
@@ -111,6 +119,7 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
                         "idle" when pane.Resolved != null => "#61AFEF",
                         _ => SafeColor(pane.Color)
                     };
+                    color = IndicatorColor(color, light);
                     var source = pane.FromHook ? "Hook" : pane.Resolved != null ? UiText.TerminalSignal : "Agent Deck";
                     var hint = Hint($"{location}\n{identity} · {label} · {source}" + (hasUnread ? " · " + UiText.Unread : ""),
                         pane.PaneId.HasValue);

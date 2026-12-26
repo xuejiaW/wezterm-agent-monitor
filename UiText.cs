@@ -32,6 +32,14 @@ internal static class UiText
     public static string Settings => Get();
     public static string SettingsTitle => Get();
     public static string Language => Get();
+    public static string General => Get();
+    public static string FloatingBar => Get();
+    public static string Theme => Get();
+    public static string Light => Get();
+    public static string Dark => Get();
+    public static string AutoSave => Get();
+    public static string RefineHint => Get();
+    public static string HookHeader => Get();
     public static string StartAtLogin => Get();
     public static string LoginHint => Get();
     public static string LoginProblem => Get();
