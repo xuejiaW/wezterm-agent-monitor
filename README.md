@@ -29,3 +29,10 @@ to local files while the app is running.
 
 This repository currently contains project documentation only. Source code
 and installation packages are not yet available here.
+
+## License
+
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE) is a source-available license.
+It excludes Anthropic and the other parties defined in Section 2.
+Independent users may choose their own tools for non-Anthropic purposes,
+subject to the terms in Section 2(c).
