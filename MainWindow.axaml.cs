@@ -14,7 +14,6 @@ public partial class MainWindow : Window, IDisposable
     private sealed record Counter(string Color, int Count, string Label, bool IsWorking = false);
     private BarLayout _collapsed = BarLayout.Standard;
     private readonly MenuItem _details = new();
-    private bool _summaryPressed;
     private string _lastDetails = "";
     private DetailRow[] _visibleRows = [];
     private Counts? _lastCounts;
@@ -32,7 +31,7 @@ public partial class MainWindow : Window, IDisposable
     private SettingsWindow? _preferences;
     private readonly MenuItem _open = new();
     private readonly MenuItem _exit = new();
-    private (Point Start, ActivationTarget? Target)? _press;
+    private (Point Start, ActivationTarget? Target, bool Summary)? _press;
     private bool _dragging;
     private bool _activating;
     private DateTime _messageUntil;
@@ -124,6 +123,11 @@ public partial class MainWindow : Window, IDisposable
         Chevron.RenderTransform = new Avalonia.Media.RotateTransform(Expanded ? 180 : 0);
         _lastCounts = null;
         _lastDetails = "";
+        ToolTip.SetTip(Grip, UiText.DragHint);
+        Zoom.LayoutTransform = new Avalonia.Media.ScaleTransform(appearance.Scale, appearance.Scale);
+        Surface.Classes.Set("animate", appearance.Animate && _platform.MotionAllowed);
+        _platform.SetClickThrough(this, appearance.ClickThrough);
+        UpdateWidthLimit();
         Opacity = appearance.Opacity;
         _messageUntil = DateTime.MinValue;
         if (_timer.IsEnabled) Refresh();
@@ -281,8 +285,9 @@ public partial class MainWindow : Window, IDisposable
     {
         if ((Screens.ScreenFromPoint(Position) ?? Screens.Primary) is { } screen)
         {
-            var width = screen.WorkingArea.Width / screen.Scaling;
-            var height = screen.WorkingArea.Height / screen.Scaling;
+            var scale = screen.Scaling * Settings.Current.Appearance.Scale;
+            var width = screen.WorkingArea.Width / scale;
+            var height = screen.WorkingArea.Height / scale;
             TabScroll.MaxWidth = Math.Clamp(width - 168, 120, 1050);
             Counters.MaxWidth = Math.Max(100, width - 168);
             MessageText.MaxWidth = Math.Min(420, width - 32);
@@ -330,8 +335,10 @@ public partial class MainWindow : Window, IDisposable
     {
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) return;
         var point = e.GetPosition(this);
-        _summaryPressed = HitSummary(e);
-        _press = (point, CanActivate(e.KeyModifiers) ? HitTarget(point) : null);
+        var summary = HitSummary(e);
+        var target = CanActivate(e.KeyModifiers) ? HitTarget(point) : null;
+        if (!Grip.IsPointerOver && !summary && target == null) return;
+        _press = (point, target, summary);
         _dragging = false;
         e.Pointer.Capture(this);
         e.Handled = true;
@@ -342,7 +349,7 @@ public partial class MainWindow : Window, IDisposable
     private void OnBarMoved(object? sender, PointerEventArgs e)
     {
         Surface.Classes.Set("ready", CanActivate(e.KeyModifiers) && _press == null);
-        if (_press is not { } press) return;
+        if (_press is not { Summary: false, Target: null } press) return;
         var point = e.GetPosition(this);
         if (!_dragging && !Moved(point - press.Start)) return;
         _dragging = true;
@@ -366,7 +373,7 @@ public partial class MainWindow : Window, IDisposable
         e.Pointer.Capture(null);
         var point = e.GetPosition(this);
         if (dragged || Moved(point - press.Start)) return;
-        if (_summaryPressed && HitSummary(e)) { ToggleDetails(); return; }
+        if (press.Summary && HitSummary(e)) { ToggleDetails(); return; }
         if (_activating || press.Target == null ||
             !CanActivate(e.KeyModifiers) || HitTarget(point) != press.Target) return;
 

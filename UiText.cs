@@ -61,6 +61,9 @@ internal static class UiText
     public static string Hidden => Get();
     public static string AutoHint => Get();
     public static string HiddenHint => Get();
+    public static string Scale => Get();
+    public static string ClickThrough => Get();
+    public static string Animate => Get();
     public static string Opacity => Get();
     public static string ShowEmpty => Get();
     public static string Defaults => Get();

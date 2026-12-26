@@ -24,7 +24,7 @@ on Windows and macOS.
 | Red | Explicit turn failure, when reported |
 | Gray | Last update expired |
 
-Hold **Ctrl** on Windows or **Command** on macOS and click a tab number or title to return to its active pane. Click a status dot with the same modifier to focus that pane, even in another WezTerm workspace. An empty placeholder selects the tab. Drag anywhere on the bar to move it. The app remembers its position.
+Hold **Ctrl** on Windows or **Command** on macOS and click a tab number or title to return to its active pane. Click a status dot with the same modifier to focus that pane, even in another WezTerm workspace. An empty placeholder selects the tab. Drag the left grip to move it. The app remembers its position.
 
 ## Bar layouts
 
@@ -34,7 +34,7 @@ Choose **Settings → Floating bar → Bar layout**. The selection is saved as `
 - **Compact** counts waiting (yellow), working (green) and idle (blue) agents. Additional counters show unread completions (purple), ordinary terminal tabs (gray) and stale entries (red). Unread is a marker on an existing agent, not an extra agent.
 - **Expanded** groups panes with the longest waits first. Use **Pending only** to see waiting agents and unread completions. Scroll for overflow. Use the same click modifier as in Standard to focus a row.
 
-Click the chevron or compact counts to toggle details. Keyboard users can select **Expand details** or **Collapse details** from the tray menu. Drag the bar to move it.
+Click the chevron or compact counts to toggle details. Keyboard users can select **Expand details** or **Collapse details** from the tray menu.
 
 Durations start when the monitor observes a status. A transition from working to idle indicates a possible end of a work cycle, never proof of success. Only viewing the exact pane clears its unread marker. Tracking is in memory and requires the updated Lua bridge.
 
@@ -46,6 +46,7 @@ Right-click the bar or use the system tray (Windows) or menu bar (macOS) to open
 - Choose the system language (Chinese for Chinese locales, English otherwise), Chinese or English.
 - Turn on **Start at login** to launch the monitor for the current account. Your existing visibility rules apply. The monitor never launches WezTerm.
 - Disable click navigation or choose Ctrl/Command, Alt/Option, Shift or None for a plain click. Hold the chosen key from press through release. Dragging cancels navigation.
+- Scale the bar from 80% to 150%. Working indicators respect reduced motion and can be switched off. To restore mouse input, open **Settings** from the tray or menu bar and disable **Let clicks pass through**.
 - Choose Automatic, Always or Never, adjust opacity from 20% to 100%, and filter out tabs without agents. If hidden, reopen Settings from the tray or menu bar.
 
 The editor and the bar share `settings.json` under `%LOCALAPPDATA%\WezTermStatusFloat` on Windows or `~/Library/Application Support/WezTermStatusFloat` on macOS. You can edit it while the app runs. The last valid configuration stays active if an edit is invalid. Restore defaults leaves the saved position intact.

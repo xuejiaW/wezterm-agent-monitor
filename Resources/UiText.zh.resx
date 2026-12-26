@@ -37,7 +37,7 @@
   <data name="EnableClick" xml:space="preserve"><value>启用点击跳转</value></data>
   <data name="Modifier" xml:space="preserve"><value>跳转组合键</value></data>
   <data name="NoModifier" xml:space="preserve"><value>无（直接单击）</value></data>
-  <data name="DragHint" xml:space="preserve"><value>拖动悬浮栏的任意位置即可移动。</value></data>
+  <data name="DragHint" xml:space="preserve"><value>拖动左侧手柄可移动悬浮栏。</value></data>
   <data name="ClickHint" xml:space="preserve"><value>{0}单击标签或状态点即可跳转。</value></data>
   <data name="TabHint" xml:space="preserve"><value>{0}单击切换标签</value></data>
   <data name="PaneHint" xml:space="preserve"><value>{0}单击切换分屏</value></data>
@@ -98,4 +98,7 @@
   <data name="Dark" xml:space="preserve"><value>深色</value></data>
   <data name="AutoSave" xml:space="preserve"><value>更改自动保存</value></data>
   <data name="RefineHint" xml:space="preserve"><value>结合终端标题和最近的输出，辅助判断 Agent 的工作状态。</value></data>
+  <data name="Scale" xml:space="preserve"><value>悬浮栏缩放</value></data>
+  <data name="ClickThrough" xml:space="preserve"><value>鼠标穿透</value></data>
+  <data name="Animate" xml:space="preserve"><value>工作状态动画</value></data>
 </root>

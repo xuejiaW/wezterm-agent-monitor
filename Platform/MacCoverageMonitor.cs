@@ -156,6 +156,15 @@ internal static class MacCoverageMonitor
         return value != 0 && CFNumberGetInt(value, CFNumberInt, out var number) ? number : -1;
     }
 
+    public static bool MotionAllowed =>
+        Get(Get(objc_getClass("NSWorkspace"), "sharedWorkspace"), "accessibilityDisplayShouldReduceMotion") == 0;
+
+    public static void IgnoreMouse(nint window, bool enabled) =>
+        SetMouseFlag(window, sel_registerName("setIgnoresMouseEvents:"), enabled);
+
+    [DllImport(ObjC, EntryPoint = "objc_msgSend")]
+    private static extern void SetMouseFlag(nint window, nint selector, [MarshalAs(UnmanagedType.I1)] bool enabled);
+
     private static nint Get(nint receiver, string selector) => objc_msgSend(receiver, sel_registerName(selector));
 
     private static IEnumerable<nint> Elements(nint array)

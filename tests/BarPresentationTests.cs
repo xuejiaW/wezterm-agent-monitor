@@ -53,6 +53,8 @@ internal static class BarPresentationTests
         Check(mixed.Tabs[0].IndexLabel != mixed.Tabs[1].IndexLabel &&
             mixed.Tabs[1].Dots[0].Label.Contains("home") && mixed.Tabs[0].Dots[0].Label.Contains("Claude Code"),
             "same local IDs have distinct labels and workspace and agent hints");
+        Check(mixed.Details.Where(r => r.Group == Group.Stale).All(r => r.Subtitle.StartsWith(UiText.StatusOutdated)) &&
+            mixed.Details.Any(r => r.Subtitle.StartsWith(UiText.Working)), "status remains readable without color");
         snapshot.ViewedPaneId = 4;
         snapshot.UpdatedAt++;
         tracker.Observe([(snapshot, false)], 105);

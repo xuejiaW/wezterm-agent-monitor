@@ -12,6 +12,8 @@ internal interface IDesktopPlatform
     AccessibilitySettings? Accessibility => null;
     IDisposable? TryAcquireInstance();
     bool ShouldShow(bool hasFreshWezTermTabs);
+    bool MotionAllowed { get; }
+    void SetClickThrough(Window window, bool enabled);
     void ConfigurePanel(Window window) { }
     KeyModifiers HoverModifiers();
     Action<int>? ActivateApplication => null;
@@ -50,6 +52,13 @@ internal sealed class MacDesktopPlatform : IDesktopPlatform
             | ((flags & (1UL << 18)) != 0 ? KeyModifiers.Control : 0)
             | ((flags & (1UL << 19)) != 0 ? KeyModifiers.Alt : 0)
             | ((flags & (1UL << 20)) != 0 ? KeyModifiers.Meta : 0);
+    }
+
+    public bool MotionAllowed => MacCoverageMonitor.MotionAllowed;
+    public void SetClickThrough(Window window, bool enabled)
+    {
+        if (window.TryGetPlatformHandle() is { HandleDescriptor: "NSWindow" } handle)
+            MacCoverageMonitor.IgnoreMouse(handle.Handle, enabled);
     }
 
     public Action<int> ActivateApplication => MacCoverageMonitor.ActivateApplication;
@@ -102,6 +111,27 @@ internal sealed class WindowsDesktopPlatform : IDesktopPlatform
             handled = true;
             return 3; // MA_NOACTIVATE
         });
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool SystemParametersInfoW(uint action, uint param, out int value, uint flags);
+
+    public bool MotionAllowed => SystemParametersInfoW(0x1042, 0, out var enabled, 0) && enabled != 0; // SPI_GETCLIENTAREAANIMATION
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowLongW(nint hwnd, int index, int value);
+
+    private int _addedStyles;
+    public void SetClickThrough(Window window, bool enabled)
+    {
+        if (window.TryGetPlatformHandle() is not { } handle) return;
+        const int exStyle = -20, transparent = 0x20, layered = 0x80000;
+        var style = WindowsCoverageMonitor.GetWindowLong(handle.Handle, exStyle);
+        // Restore only flags we added. Avalonia may already use a layered window.
+        if (enabled) _addedStyles |= (transparent | layered) & ~style;
+        var next = enabled ? style | _addedStyles : style & ~_addedStyles;
+        if (next != style) SetWindowLongW(handle.Handle, exStyle, next);
+        if (!enabled) _addedStyles = 0;
     }
 
     [DllImport("user32.dll")]

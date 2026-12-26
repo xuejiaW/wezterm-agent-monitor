@@ -31,7 +31,7 @@
   <data name="EnableClick" xml:space="preserve"><value>Click to focus</value></data>
   <data name="Modifier" xml:space="preserve"><value>Click modifier</value></data>
   <data name="NoModifier" xml:space="preserve"><value>None (click only)</value></data>
-  <data name="DragHint" xml:space="preserve"><value>Drag anywhere on the bar to move it.</value></data>
+  <data name="DragHint" xml:space="preserve"><value>Drag the left grip to move the bar.</value></data>
   <data name="ClickHint" xml:space="preserve"><value>{0}click a tab or dot to focus it.</value></data>
   <data name="TabHint" xml:space="preserve"><value>{0}click to focus tab</value></data>
   <data name="PaneHint" xml:space="preserve"><value>{0}click to focus pane</value></data>
@@ -98,4 +98,7 @@
   <data name="Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="AutoSave" xml:space="preserve"><value>Changes are saved automatically</value></data>
   <data name="RefineHint" xml:space="preserve"><value>Use terminal titles and recent output to refine Agent Deck status.</value></data>
+  <data name="Scale" xml:space="preserve"><value>Bar scale</value></data>
+  <data name="ClickThrough" xml:space="preserve"><value>Let clicks pass through</value></data>
+  <data name="Animate" xml:space="preserve"><value>Animate working indicators</value></data>
 </root>

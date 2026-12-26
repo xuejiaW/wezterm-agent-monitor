@@ -61,6 +61,9 @@ public partial class SettingsWindow : Window
         Layouts.ItemsSource = new[] { UiText.Standard, UiText.Compact, UiText.Expanded };
         VisibilityLabel.Text = UiText.Visibility;
         VisibilityModes.ItemsSource = new[] { UiText.Automatic, UiText.Always, UiText.Hidden };
+        ScaleLabel.Text = UiText.Scale;
+        AnimateLabel.Text = UiText.Animate;
+        ClickThroughLabel.Text = UiText.ClickThrough;
         OpacityLabel.Text = UiText.Opacity;
         ShowEmptyLabel.Text = UiText.ShowEmpty;
         DefaultsButton.Content = UiText.Defaults;
@@ -163,6 +166,10 @@ public partial class SettingsWindow : Window
         VisibilityModes.SelectedIndex = (int)appearance.Visibility;
         VisibilityHint.IsVisible = appearance.Visibility != BarVisibility.Always;
         VisibilityHint.Text = appearance.Visibility == BarVisibility.Hidden ? UiText.HiddenHint : UiText.AutoHint;
+        ScaleSlider.Value = appearance.Scale * 100;
+        ScaleValue.Text = $"{ScaleSlider.Value:0}%";
+        Animate.IsChecked = appearance.Animate;
+        ClickThrough.IsChecked = appearance.ClickThrough;
         OpacitySlider.Value = Math.Round(appearance.Opacity * 100);
         OpacityValue.Text = $"{OpacitySlider.Value:0}%";
         ShowEmpty.IsChecked = appearance.ShowTabsWithoutAgents;
@@ -174,7 +181,7 @@ public partial class SettingsWindow : Window
 
     private void ChoiceChanged(object? sender, SelectionChangedEventArgs e) => Save();
     private void ToggleChanged(object? sender, RoutedEventArgs e) => Save();
-    private void OpacityChanged(object? sender, RangeBaseValueChangedEventArgs e) => Save();
+    private void SliderChanged(object? sender, RangeBaseValueChangedEventArgs e) => Save();
 
     private void Save()
     {
@@ -194,6 +201,9 @@ public partial class SettingsWindow : Window
                 Theme = (AppTheme)Themes.SelectedIndex,
                 Layout = (BarLayout)Layouts.SelectedIndex,
                 Visibility = (BarVisibility)VisibilityModes.SelectedIndex,
+                Scale = ScaleSlider.Value / 100,
+                Animate = Animate.IsChecked == true,
+                ClickThrough = ClickThrough.IsChecked == true,
                 Opacity = Math.Round(OpacitySlider.Value) / 100,
                 ShowTabsWithoutAgents = ShowEmpty.IsChecked == true
             }

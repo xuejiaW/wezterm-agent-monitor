@@ -124,8 +124,7 @@ internal sealed record BarPresentation(DisplayTab[] Tabs, Counts Counts, DetailR
                     var hint = Hint($"{location}\n{identity} · {label} · {source}" + (hasUnread ? " · " + UiText.Unread : ""),
                         pane.PaneId.HasValue);
                     dots.Add(new DisplayDot(color, hint, pane.PaneId, status == "working"));
-                    var subtitle = $"{tab.Index} · {identity}";
-                    if (group == Group.Pending || status is "completed" or "interrupted") subtitle = $"{label} · {subtitle}";
+                    var subtitle = $"{label} · {tab.Index} · {identity}";
                     if (multiple) subtitle += $" · {context}";
                     if (hasUnread && group == Group.Idle) group = Group.Pending;
                     rows.Add(new DetailRow(target with { PaneId = pane.PaneId }, title, subtitle, color, hint,

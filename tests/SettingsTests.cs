@@ -17,6 +17,13 @@ internal static class SettingsTests
                     UiText.SetLanguage(AppLanguage.System);
                     Check(UiText.Settings == expected, $"system language and fallback ({locale})");
                 }
+                var labels = typeof(UiText).GetProperties().Where(p => p.PropertyType == typeof(string)).ToArray();
+                foreach (var language in new[] { AppLanguage.English, AppLanguage.Chinese })
+                {
+                    UiText.SetLanguage(language);
+                    Check(labels.Length > 0 && labels.All(p => !string.IsNullOrWhiteSpace((string?)p.GetValue(null))),
+                        $"all {labels.Length} interface labels resolve ({language})");
+                }
                 UiText.SetLanguage(AppLanguage.Chinese);
                 Check(UiText.Settings == "设置", "explicit Chinese overrides system");
                 Check(UiText.AppTitle == "Agent Radar" && UiText.SettingsTitle == "Agent Radar 设置" &&
@@ -57,7 +64,7 @@ internal static class SettingsTests
             {
                 Language = AppLanguage.Chinese,
                 Interaction = new() { ClickToActivate = false, Modifier = ClickModifier.Alt },
-                Appearance = new() { Theme = AppTheme.Dark, Layout = BarLayout.Expanded, Opacity = 0.68, Visibility = BarVisibility.Hidden, ShowTabsWithoutAgents = false }
+                Appearance = new() { Theme = AppTheme.Dark, Layout = BarLayout.Expanded, Opacity = 0.68, Scale = 1.5, Animate = false, ClickThrough = true, Visibility = BarVisibility.Hidden, ShowTabsWithoutAgents = false }
             };
             service.Save(custom);
             service.Refresh();
@@ -75,7 +82,7 @@ internal static class SettingsTests
                 service.Refresh();
             }
             foreach (var json in new[] { "{", "null", """{"appearance":null}""",
-                         """{"interaction":{"modifier":"Unknown"}}""", """{"appearance":{"opacity":0}}""", """{"appearance":{"layout":"Bad"}}""",
+                         """{"interaction":{"modifier":"Unknown"}}""", """{"appearance":{"scale":0}}""", """{"appearance":{"opacity":0}}""", """{"appearance":{"layout":"Bad"}}""",
                          """{"appearance":{"theme":"invalid"}}""", """{"language":42}""", """{"version":2}""" })
             {
                 Edit(json);
