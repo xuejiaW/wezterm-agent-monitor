@@ -29,6 +29,26 @@ internal static class MacCoverageMonitor
 
     public static bool HasAccessibilityAccess() => AXIsProcessTrusted();
 
+    // Only after the bridge has resolved the requested window and selected its tab.
+    public static void ActivateApplication(int pid)
+    {
+        var workspace = Get(objc_getClass("NSWorkspace"), "sharedWorkspace");
+        foreach (var app in Elements(Get(workspace, "runningApplications")))
+        {
+            if ((int)Get(app, "processIdentifier") != pid) continue;
+            var bundle = Get(app, "bundleIdentifier");
+            if (bundle != 0 && CFEqual(bundle, WezTermBundle))
+                Activate(app, sel_registerName("activateWithOptions:"), 0);
+            return;
+        }
+    }
+
+    public static bool IsForeground(int pid)
+    {
+        var workspace = Get(objc_getClass("NSWorkspace"), "sharedWorkspace");
+        return (int)Get(Get(workspace, "frontmostApplication"), "processIdentifier") == pid;
+    }
+
     public static bool ShouldShow(bool hasFreshWezTermTabs)
     {
         var workspace = Get(objc_getClass("NSWorkspace"), "sharedWorkspace");
@@ -154,6 +174,9 @@ internal static class MacCoverageMonitor
     [DllImport(ObjC)] private static extern nint objc_getClass(string name);
     [DllImport(ObjC)] private static extern nint sel_registerName(string name);
     [DllImport(ObjC)] private static extern nint objc_msgSend(nint receiver, nint selector);
+    [DllImport(ObjC, EntryPoint = "objc_msgSend")]
+    [return: MarshalAs(UnmanagedType.I1)]
+    private static extern bool Activate(nint receiver, nint selector, nuint options);
     [DllImport(ObjC, EntryPoint = "objc_msgSend")]
     private static extern void SetWindowBehavior(nint receiver, nint selector, nuint behavior);
     [DllImport(CoreGraphics)] private static extern nint CGWindowListCopyWindowInfo(uint options, uint relativeToWindow);

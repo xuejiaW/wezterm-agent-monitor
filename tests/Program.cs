@@ -46,6 +46,7 @@ foreach (var check in desktopChecks)
 }
 
 SnapshotStoreTests.Run();
+await ActivationTests.Run();
 
 if (OperatingSystem.IsWindows())
     Console.WriteLine($"Current desktop: show = {WindowsCoverageMonitor.ShouldShow()}");

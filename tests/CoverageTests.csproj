@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="../CoverageEvaluator.cs" Link="CoverageEvaluator.cs" />
     <Compile Include="../Platform/WindowsCoverageMonitor.cs" Link="WindowsCoverageMonitor.cs" />
+    <Compile Include="../ActivationService.cs" Link="ActivationService.cs" />
     <Compile Include="../SnapshotStore.cs" Link="SnapshotStore.cs" />
   </ItemGroup>
 </Project>

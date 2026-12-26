@@ -16,6 +16,23 @@ internal static class WindowsCoverageMonitor
         "Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "DV2ControlHost"
     };
 
+    // WezTerm can report focus on a still-iconic window. Only restore the HWND
+    // brought to the foreground by the bridge, never another window of the process.
+    public static async Task<bool> VerifyFocusAsync(int pid, CancellationToken cancellation)
+    {
+        var handle = GetForegroundWindow();
+        GetWindowThreadProcessId(handle, out var owner);
+        if (owner != pid) return false;
+        if (IsIconic(handle))
+        {
+            const int swRestore = 9;
+            ShowWindowAsync(handle, swRestore);
+            for (var i = 0; i < 10 && IsIconic(handle); i++)
+                await Task.Delay(40, cancellation);
+        }
+        return GetForegroundWindow() == handle && IsWindowVisible(handle) && !IsIconic(handle) && !IsCloaked(handle);
+    }
+
     public static bool ShouldShow()
     {
         var targetPids = new HashSet<uint>();
@@ -71,6 +88,7 @@ internal static class WindowsCoverageMonitor
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr window, uint command);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr window, int command);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out NativeRect rect);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]

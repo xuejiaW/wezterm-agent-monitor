@@ -8,6 +8,7 @@ internal sealed class StatusSnapshot
 {
     [JsonPropertyName("listener_id")] public string ListenerId { get; set; } = "";
     [JsonPropertyName("publisher_id")] public string PublisherId { get; set; } = "";
+    [JsonPropertyName("session_id")] public string SessionId { get; set; } = "";
     [JsonPropertyName("window_id")] public int WindowId { get; set; }
     [JsonPropertyName("updated_at")] public long UpdatedAt { get; set; }
     [JsonPropertyName("tabs")] public List<TabSnapshot> Tabs { get; set; } = [];
@@ -15,6 +16,7 @@ internal sealed class StatusSnapshot
 
 internal sealed class TabSnapshot
 {
+    [JsonPropertyName("tab_id")] public int? TabId { get; set; }
     [JsonPropertyName("index")] public int Index { get; set; }
     [JsonPropertyName("title")] public string Title { get; set; } = "";
     [JsonPropertyName("panes")] public List<PaneSnapshot> Panes { get; set; } = [];
@@ -22,6 +24,7 @@ internal sealed class TabSnapshot
 
 internal sealed class PaneSnapshot
 {
+    [JsonPropertyName("pane_id")] public int? PaneId { get; set; }
     [JsonPropertyName("status")] public string Status { get; set; } = "inactive";
     [JsonPropertyName("color")] public string Color { get; set; } = "#5c6370";
 }
@@ -70,7 +73,7 @@ internal sealed class SnapshotStore(string dataDirectory)
             {
                 var age = nowSeconds - snapshot.UpdatedAt;
                 if (age <= ExpireAfterSeconds)
-                    active.Add((snapshot, age > StaleAfterSeconds));
+                    active.Add((snapshot, age is < -5 or > StaleAfterSeconds));
                 else
                     cached = cached with { Snapshot = null };
             }

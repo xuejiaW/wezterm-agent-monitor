@@ -7,6 +7,8 @@ local data_root = is_macos and (wezterm.home_dir .. '/Library/Application Suppor
 local directory = data_root .. '/WezTermStatusFloat/'
 -- Window IDs are local to a WezTerm instance. All instances share the listener.
 local publisher_id = tostring(wezterm.procinfo.pid())
+-- IDs can be reused after process restart. Reject requests from a previous bridge session.
+local session_id = string.format('%d-%d-%d', os.time(), math.random(1, 1000000000), math.random(1, 1000000000))
 local window_prefix = 'window-' .. publisher_id .. '-'
 local last_check = 0
 local listener_id = nil
@@ -57,16 +59,17 @@ local function publish_window(window, now, listener, agent_deck, effective_statu
       local state = agent_deck.get_agent_state(pane_id)
       if state then
         local status = effective_status(pane_id, state)
-        table.insert(panes, { status = status, color = status_color(status) })
+        table.insert(panes, { pane_id = pane_id, status = status, color = status_color(status) })
       end
     end
     if #panes == 0 then table.insert(panes, { status = 'inactive', color = status_color('inactive') }) end
-    table.insert(tabs, { index = index, title = title, panes = panes })
+    table.insert(tabs, { tab_id = tab:tab_id(), index = index, title = title, panes = panes })
   end
 
   local payload = wezterm.json_encode({
     listener_id = listener,
     publisher_id = publisher_id,
+    session_id = session_id,
     window_id = window_id,
     updated_at = now,
     tabs = tabs,
@@ -75,7 +78,130 @@ local function publish_window(window, now, listener, agent_deck, effective_statu
   if write_snapshot(path, payload, listener) then last_write[window_id] = now end
 end
 
+local request_path = directory .. 'activate-' .. publisher_id .. '.json'
+local pending, last_id
+
+local function read_request()
+  local file = io.open(request_path, 'rb')
+  if not file then return end
+  local contents = file:read(4096)
+  file:close()
+  local ok, r = pcall(wezterm.json_parse, contents)
+  if ok and type(r) == 'table' and type(r.id) == 'string' and #r.id == 32
+      and r.id:match('^%x+$') and r.publisher_id == publisher_id then
+    return r
+  end
+end
+
+local function resolve(r)
+  local ok, window = pcall(wezterm.mux.get_window, r.window_id)
+  if not ok or not window then return nil, 'window' end
+  for _, tab in ipairs(window:tabs()) do
+    if tab:tab_id() == r.tab_id then
+      if r.pane_id == -1 then return window, tab end
+      for _, pane in ipairs(tab:panes()) do
+        if pane:pane_id() == r.pane_id then return window, tab, pane end
+      end
+      return nil, 'pane'
+    end
+  end
+  return nil, 'tab'
+end
+
+-- Workspace changes and OS focus are asynchronous. Resolve the entire target again
+-- on each pass and never fall back to the current window, title or tab index.
+local function advance(r, reply)
+  local window, tab, pane = resolve(r)
+  if not window then return tab end
+  local workspace = window:get_workspace()
+  if not r.started then
+    r.started = true
+    if wezterm.mux.get_active_workspace() ~= workspace then
+      wezterm.mux.set_active_workspace(workspace)
+      return
+    end
+  end
+  if wezterm.mux.get_active_workspace() ~= workspace then return 'focus' end
+  local ready, gui = pcall(window.gui_window, window)
+  if not ready or not gui or gui:window_id() ~= r.window_id then return end
+  if not r.focus_checks then
+    tab:activate()
+    if pane then pane:activate() end
+    if is_macos then
+      local marker = io.open(reply .. '.ready', 'wb')
+      if marker then marker:close() end
+    end
+    gui:focus()
+    r.focus_checks = 0
+    return
+  end
+  if gui:is_focused() and window:active_tab():tab_id() == r.tab_id
+      and (not pane or tab:active_pane():pane_id() == r.pane_id) then
+    return 'ok'
+  end
+  r.focus_checks = r.focus_checks + 1
+  -- A minimized Windows window may not accept focus until restored. On macOS
+  -- allow the monitor time to activate the application before retrying focus.
+  if r.focus_checks == 2 and not gui:is_focused() then
+    if not is_macos then gui:restore() end
+    gui:focus()
+  end
+end
+
+local function poll(listener, now)
+  local request = read_request()
+  if not request or request.listener_id ~= listener then pending = nil; return end
+  if request.id ~= last_id then
+    last_id = request.id
+    pending = { id = request.id, window_id = request.window_id, tab_id = request.tab_id,
+      pane_id = request.pane_id, session_id = request.session_id, expires = request.expires, attempts = 0 }
+  end
+  if not pending then return end
+  local reply = directory .. 'result-' .. pending.id
+  local result
+  if pending.session_id ~= session_id or type(pending.expires) ~= 'number'
+      or pending.expires <= now or pending.expires > now + 3 then
+    result = 'stale'
+  else
+    pending.attempts = pending.attempts + 1
+    local ok, status = pcall(advance, pending, reply)
+    result = status
+    if not ok or (not result and pending.attempts >= 15) then result = 'focus' end
+  end
+  if result then
+    pending = nil
+    local file = io.open(reply .. '.tmp', 'wb')
+    if file then
+      file:write(result)
+      file:close()
+      os.rename(reply .. '.tmp', reply)
+    end
+  end
+end
+
+local running = false
+local function start_timer(agent_deck, effective_status, status_color, refresh)
+  if running then return end
+  running = true
+  local last_publish
+  local function tick()
+    local now = os.time()
+    local listener = active_listener(now)
+    wezterm.time.call_after(listener and 0.1 or 1, tick)
+    if not listener then return end
+    poll(listener, now)
+    if last_publish == now then return end
+    last_publish = now
+    for _, window in ipairs(wezterm.mux.all_windows()) do
+      publish_window(window, now, listener, agent_deck, effective_status, status_color, refresh)
+    end
+  end
+  wezterm.time.call_after(0.1, tick)
+end
+
 function M.publish(window, agent_deck, effective_status, status_color)
+  -- Existing Windows update-status integrations also need snapshots for hidden workspaces.
+  start_timer(agent_deck, effective_status, status_color)
   local now = os.time()
   local listener = active_listener(now)
   if listener then
@@ -84,22 +210,11 @@ function M.publish(window, agent_deck, effective_status, status_color)
 end
 
 function M.start(agent_deck, refresh_override, effective_status, status_color)
-  -- A minimized macOS window stops receiving update-status. Poll its mux panes
-  -- with Agent Deck's own update function while the bar is running.
   local function refresh(pane)
     agent_deck.update_pane(pane)
     if refresh_override then refresh_override(pane) end
   end
-  local function tick()
-    wezterm.time.call_after(1, tick)
-    local now = os.time()
-    local listener = active_listener(now)
-    if not listener then return end
-    for _, window in ipairs(wezterm.mux.all_windows()) do
-      publish_window(window, now, listener, agent_deck, effective_status, status_color, refresh)
-    end
-  end
-  wezterm.time.call_after(1, tick)
+  start_timer(agent_deck, effective_status, status_color, refresh)
 end
 
 return M
