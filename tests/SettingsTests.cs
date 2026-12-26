@@ -48,7 +48,7 @@ internal static class SettingsTests
             {
                 Language = AppLanguage.Chinese,
                 Interaction = new() { ClickToActivate = false, Modifier = ClickModifier.Alt },
-                Appearance = new() { Opacity = 0.68, Visibility = BarVisibility.Hidden, ShowTabsWithoutAgents = false }
+                Appearance = new() { Layout = BarLayout.Expanded, Opacity = 0.68, Visibility = BarVisibility.Hidden, ShowTabsWithoutAgents = false }
             };
             service.Save(custom);
             service.Refresh();
@@ -66,7 +66,7 @@ internal static class SettingsTests
                 service.Refresh();
             }
             foreach (var json in new[] { "{", "null", """{"appearance":null}""",
-                         """{"interaction":{"modifier":"Unknown"}}""", """{"appearance":{"opacity":0}}""",
+                         """{"interaction":{"modifier":"Unknown"}}""", """{"appearance":{"opacity":0}}""", """{"appearance":{"layout":"Bad"}}""",
                          """{"language":42}""", """{"version":2}""" })
             {
                 Edit(json);

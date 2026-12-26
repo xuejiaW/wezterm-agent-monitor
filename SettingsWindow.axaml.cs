@@ -29,6 +29,8 @@ public partial class SettingsWindow : Window
         ModifierLabel.Text = UiText.Modifier;
         Modifiers.ItemsSource = Enum.GetValues<ClickModifier>().Select(UiText.ModifierName).ToArray();
         DisplayHeader.Text = UiText.Display;
+        LayoutLabel.Text = UiText.Layout;
+        Layouts.ItemsSource = new[] { UiText.Standard, UiText.Compact, UiText.Expanded };
         VisibilityLabel.Text = UiText.Visibility;
         VisibilityModes.ItemsSource = new[] { UiText.Automatic, UiText.Always, UiText.Hidden };
         OpacityLabel.Text = UiText.Opacity;
@@ -58,6 +60,7 @@ public partial class SettingsWindow : Window
             : UiText.DragHint;
 
         var appearance = settings.Appearance;
+        Layouts.SelectedIndex = (int)appearance.Layout;
         VisibilityModes.SelectedIndex = (int)appearance.Visibility;
         VisibilityHint.IsVisible = appearance.Visibility != BarVisibility.Always;
         VisibilityHint.Text = appearance.Visibility == BarVisibility.Hidden ? UiText.HiddenHint : UiText.AutoHint;
@@ -77,7 +80,7 @@ public partial class SettingsWindow : Window
     private void Save()
     {
         if (_loading || Languages.SelectedIndex < 0 || Modifiers.SelectedIndex < 0 ||
-            VisibilityModes.SelectedIndex < 0) return;
+            Layouts.SelectedIndex < 0 || VisibilityModes.SelectedIndex < 0) return;
         _settings.Save(new AppSettings
         {
             Language = (AppLanguage)Languages.SelectedIndex,
@@ -88,6 +91,7 @@ public partial class SettingsWindow : Window
             },
             Appearance = new AppearanceSettings
             {
+                Layout = (BarLayout)Layouts.SelectedIndex,
                 Visibility = (BarVisibility)VisibilityModes.SelectedIndex,
                 Opacity = Math.Round(OpacitySlider.Value) / 100,
                 ShowTabsWithoutAgents = ShowEmpty.IsChecked == true

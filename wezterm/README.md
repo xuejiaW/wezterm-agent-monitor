@@ -27,6 +27,10 @@ When upgrading, replace `bridge.lua` and reload the configuration in every WezTe
 
 升级时请替换 `bridge.lua`，并在每个 WezTerm 实例中重新加载配置。每个实例用自己的进程 ID 作为 `publisher_id`，写入 `window-<publisher_id>-<window_id>.json`。监视器也能读取没有 `publisher_id` 的旧版快照。
 
+The bridge also reports the workspace, agent type when available and the focused pane ID for activity tracking. Only the currently focused window reports a viewed pane.
+
+桥接还会提供工作区、可用的智能体类型及当前聚焦的分屏 ID，供计时和未读状态判断使用。只有获得焦点的窗口会报告已查看的分屏。
+
 Navigation requires the updated bridge. The monitor sends a short-lived `activate-<publisher_id>.json` request in the same directory. The bridge checks the session and live window/tab/pane IDs before switching workspaces. No CLI process is started. Old snapshots are display-only.
 
 点击跳转需要新版桥接。监视器在同一目录临时写入 `activate-<publisher_id>.json`，桥接核对会话及窗口、标签、分屏 ID 后才会切换工作区。跳转不会启动新终端。旧版快照仅供显示。

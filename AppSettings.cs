@@ -2,6 +2,7 @@ namespace WezTermAgentMonitor;
 
 internal enum AppLanguage { System, Chinese, English }
 internal enum ClickModifier { None, Primary, Alt, Shift }
+internal enum BarLayout { Standard, Compact, Expanded }
 internal enum BarVisibility { Auto, Always, Hidden }
 
 internal sealed record InteractionSettings
@@ -13,6 +14,7 @@ internal sealed record InteractionSettings
 
 internal sealed record AppearanceSettings
 {
+    public BarLayout Layout { get; init; } = BarLayout.Standard;
     public BarVisibility Visibility { get; init; } = BarVisibility.Auto;
     public double Opacity { get; init; } = 0.9;
     public bool ShowTabsWithoutAgents { get; init; } = true;
@@ -30,5 +32,5 @@ internal sealed record AppSettings
 
     public bool IsValid() => Version == 1 && Enum.IsDefined(Language) &&
         Interaction != null && Enum.IsDefined(Interaction.Modifier) &&
-        Appearance is { Opacity: >= 0.2 and <= 1 } && Enum.IsDefined(Appearance.Visibility);
+        Appearance is { Opacity: >= 0.2 and <= 1 } && Enum.IsDefined(Appearance.Visibility) && Enum.IsDefined(Appearance.Layout);
 }

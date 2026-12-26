@@ -72,6 +72,10 @@
                     <Border Classes="group">
                         <StackPanel Spacing="10">
                             <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="LayoutLabel" Classes="label" />
+                                <ComboBox Name="Layouts" Grid.Column="1" SelectionChanged="ChoiceChanged" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Name="VisibilityLabel" Classes="label" />
                                 <ComboBox Name="VisibilityModes" Grid.Column="1" SelectionChanged="ChoiceChanged" />
                             </Grid>

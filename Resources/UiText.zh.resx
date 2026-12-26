@@ -49,4 +49,24 @@
   <data name="InvalidSettings" xml:space="preserve"><value>settings.json 格式或取值有误。已保留原设置，请修正文件或恢复默认设置。</value></data>
   <data name="AccessError" xml:space="preserve"><value>无法读写 settings.json，请检查文件权限。</value></data>
   <data name="NoAgents" xml:space="preserve"><value>没有检测到 Agent</value></data>
+  <data name="Layout" xml:space="preserve"><value>悬浮栏布局</value></data>
+  <data name="Standard" xml:space="preserve"><value>标准</value></data>
+  <data name="Compact" xml:space="preserve"><value>紧凑</value></data>
+  <data name="Expanded" xml:space="preserve"><value>展开</value></data>
+  <data name="Expand" xml:space="preserve"><value>展开详情</value></data>
+  <data name="Collapse" xml:space="preserve"><value>收起详情</value></data>
+  <data name="PendingOnly" xml:space="preserve"><value>仅看待处理</value></data>
+  <data name="Pending" xml:space="preserve"><value>待处理</value></data>
+  <data name="NothingPending" xml:space="preserve"><value>暂无待处理项</value></data>
+  <data name="Unread" xml:space="preserve"><value>未读</value></data>
+  <data name="FinishedAgo" xml:space="preserve"><value>{0} 前结束</value></data>
+  <data name="Agent" xml:space="preserve"><value>智能体</value></data>
+  <data name="Pane" xml:space="preserve"><value>分屏</value></data>
+  <data name="Window" xml:space="preserve"><value>窗口</value></data>
+  <data name="Outdated" xml:space="preserve"><value>过期</value></data>
+  <data name="Others" xml:space="preserve"><value>其他</value></data>
+  <data name="DurationDay" xml:space="preserve"><value>天</value></data>
+  <data name="DurationHour" xml:space="preserve"><value>时</value></data>
+  <data name="DurationMinute" xml:space="preserve"><value>分</value></data>
+  <data name="DurationSecond" xml:space="preserve"><value>秒</value></data>
 </root>

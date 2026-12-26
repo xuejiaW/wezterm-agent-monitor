@@ -49,4 +49,24 @@
   <data name="InvalidSettings" xml:space="preserve"><value>Invalid settings.json. Previous settings are still active. Fix the file or restore defaults.</value></data>
   <data name="AccessError" xml:space="preserve"><value>Cannot access settings.json. Check file permissions.</value></data>
   <data name="NoAgents" xml:space="preserve"><value>No agents detected</value></data>
+  <data name="Layout" xml:space="preserve"><value>Bar layout</value></data>
+  <data name="Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Expanded" xml:space="preserve"><value>Expanded</value></data>
+  <data name="Expand" xml:space="preserve"><value>Expand details</value></data>
+  <data name="Collapse" xml:space="preserve"><value>Collapse details</value></data>
+  <data name="PendingOnly" xml:space="preserve"><value>Pending only</value></data>
+  <data name="Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="NothingPending" xml:space="preserve"><value>Nothing pending</value></data>
+  <data name="Unread" xml:space="preserve"><value>Unread</value></data>
+  <data name="FinishedAgo" xml:space="preserve"><value>Ended {0} ago</value></data>
+  <data name="Agent" xml:space="preserve"><value>Agent</value></data>
+  <data name="Pane" xml:space="preserve"><value>Pane</value></data>
+  <data name="Window" xml:space="preserve"><value>Window</value></data>
+  <data name="Outdated" xml:space="preserve"><value>Stale</value></data>
+  <data name="Others" xml:space="preserve"><value>Other</value></data>
+  <data name="DurationDay" xml:space="preserve"><value>d</value></data>
+  <data name="DurationHour" xml:space="preserve"><value>h</value></data>
+  <data name="DurationMinute" xml:space="preserve"><value>m</value></data>
+  <data name="DurationSecond" xml:space="preserve"><value>s</value></data>
 </root>

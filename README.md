@@ -21,6 +21,18 @@ on Windows and macOS.
 
 Hold **Ctrl** on Windows or **Command** on macOS and click a tab number or title to return to its active pane. Click a status dot with the same modifier to focus that pane, even in another WezTerm workspace. An empty placeholder selects the tab. Drag anywhere on the bar to move it. The app remembers its position.
 
+## Bar layouts
+
+Choose **Settings → Bar layout**. The selection is saved as `appearance.layout` in `settings.json`.
+
+- **Standard** (default) keeps tab numbers, titles and pane dots. Hover for workspace, window and pane details.
+- **Compact** counts waiting (yellow), working (green) and idle (blue) agents. Additional counters show unread completions (purple), ordinary terminal tabs (gray) and stale entries (red). Unread is a marker on an existing agent, not an extra agent.
+- **Expanded** groups panes with the longest waits first. Use **Pending only** to see waiting agents and unread completions. Scroll for overflow. Use the same click modifier as in Standard to focus a row.
+
+Click the chevron or compact counts to toggle details. Keyboard users can select **Expand details** or **Collapse details** from the tray menu. Drag the bar to move it.
+
+Durations start when the monitor observes a status. A transition from working to idle indicates a possible end of a work cycle, never proof of success. Only viewing the exact pane clears its unread marker. Tracking is in memory and requires the updated Lua bridge.
+
 ## Settings
 
 Right-click the bar or use the system tray (Windows) or menu bar (macOS) to open **Settings**. Changes apply immediately.

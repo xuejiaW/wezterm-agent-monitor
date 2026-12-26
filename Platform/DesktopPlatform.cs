@@ -79,6 +79,17 @@ internal sealed class WindowsDesktopPlatform : IDesktopPlatform
         return null;
     }
 
+    public void ConfigurePanel(Window window)
+    {
+        // WM_MOUSEACTIVATE: handle mouse input without taking focus from the editor.
+        Win32Properties.AddWndProcHookCallback(window, (nint hwnd, uint message, nint wParam, nint lParam, ref bool handled) =>
+        {
+            if (message != 0x0021) return 0;
+            handled = true;
+            return 3; // MA_NOACTIVATE
+        });
+    }
+
     [DllImport("user32.dll")]
     private static extern short GetKeyState(int key);
 

@@ -30,6 +30,9 @@ public partial class App : Application
         {
             var window = new MainWindow(_platform, Settings);
             var menu = new NativeMenu();
+            var details = new NativeMenuItem(window.Expanded ? UiText.Collapse : UiText.Expand);
+            details.Click += (_, _) => window.ToggleDetails();
+            menu.Add(details);
             var preferences = new NativeMenuItem(UiText.Settings);
             preferences.Click += (_, _) => window.ShowSettings();
             menu.Add(preferences);
@@ -63,6 +66,7 @@ public partial class App : Application
             };
             Settings.Changed += () =>
             {
+                details.Header = window.Expanded ? UiText.Collapse : UiText.Expand;
                 preferences.Header = UiText.Settings;
                 if (accessibility != null) accessibility.Header = UiText.AuthorizeAccessibility;
                 reset.Header = UiText.ResetPosition;

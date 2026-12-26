@@ -11,7 +11,14 @@ namespace WezTermAgentMonitor;
 
 public partial class MainWindow : Window, IDisposable
 {
-    private const string InactiveColor = "#5c6370";
+    private sealed record Counter(string Color, int Count, string Label);
+    private BarLayout _collapsed = BarLayout.Standard;
+    private readonly MenuItem _details = new();
+    private bool _summaryPressed;
+    private string _lastDetails = "";
+    private DetailRow[] _visibleRows = [];
+    private Counts? _lastCounts;
+    internal bool Expanded => Settings.Current.Appearance.Layout == BarLayout.Expanded;
     private readonly IDesktopPlatform _platform;
     private readonly SnapshotStore _store;
     private readonly PaneTracker _tracker = new();
@@ -42,13 +49,15 @@ public partial class MainWindow : Window, IDisposable
         _positionPath = Path.Combine(platform.DataDirectory, "position.json");
         Settings = settings;
         InitializeComponent();
+        _details.Click += OnToggleDetails;
         _open.Click += (_, _) => ShowSettings();
         _exit.Click += OnExitClicked;
-        ContextMenu = new ContextMenu { Items = { _open, _exit } };
+        ContextMenu = new ContextMenu { Items = { _details, _open, _exit } };
         Settings.Changed += ApplySettings;
         ApplySettings();
         platform.ConfigurePanel(this);
         SetInitialPosition();
+        SizeChanged += (_, _) => KeepOnScreen();
         PositionChanged += (_, _) =>
         {
             _pendingPosition = (Position, DateTime.UtcNow + _timer.Interval);
@@ -74,12 +83,41 @@ public partial class MainWindow : Window, IDisposable
         _preferences.Activate();
     }
 
+    internal void ToggleDetails()
+    {
+        var current = Settings.Current;
+        if (Settings.Error == SettingsError.Invalid) { ShowSettings(); return; }
+        Settings.Save(current with
+        {
+            Appearance = current.Appearance with { Layout = Expanded ? _collapsed : BarLayout.Expanded }
+        });
+    }
+
+    private void OnToggleDetails(object? sender, RoutedEventArgs e) => ToggleDetails();
+
+    private void OnFilterChanged(object? sender, RoutedEventArgs e)
+    {
+        if (_timer.IsEnabled) Refresh();
+    }
+
     private void ApplySettings()
     {
         Title = UiText.AppTitle;
         _open.Header = UiText.Settings;
         _exit.Header = UiText.Exit;
-        Opacity = Settings.Current.Appearance.Opacity;
+        var appearance = Settings.Current.Appearance;
+        if (!Expanded) _collapsed = appearance.Layout;
+        TabScroll.IsVisible = appearance.Layout == BarLayout.Standard;
+        Summary.IsVisible = !TabScroll.IsVisible;
+        ExpandedPanel.IsVisible = Expanded;
+        PendingOnly.Content = UiText.PendingOnly;
+        _details.Header = Expanded ? UiText.Collapse : UiText.Expand;
+        ToolTip.SetTip(DetailsButton, _details.Header);
+        Avalonia.Automation.AutomationProperties.SetName(DetailsButton, (string)_details.Header!);
+        Chevron.RenderTransform = new Avalonia.Media.RotateTransform(Expanded ? 180 : 0);
+        _lastCounts = null;
+        _lastDetails = "";
+        Opacity = appearance.Opacity;
         _messageUntil = DateTime.MinValue;
         if (_timer.IsEnabled) Refresh();
     }
@@ -110,55 +148,58 @@ public partial class MainWindow : Window, IDisposable
 
         // The bar may not have keyboard focus when the modifier changes under a stationary pointer.
         if (IsPointerOver && _press == null)
-            TabsControl.Classes.Set("ready", CanActivate(_platform.HoverModifiers()));
+            Surface.Classes.Set("ready", CanActivate(_platform.HoverModifiers()));
         if (snapshots is not null) UpdateTabs(snapshots);
         if (!IsVisible) Show();
     }
 
     private void UpdateTabs(IReadOnlyList<(StatusSnapshot Snapshot, bool Stale)> snapshots)
     {
-        var tabs = snapshots.SelectMany(item => item.Snapshot.Tabs
-            .Where(Settings.Current.Appearance.Includes)
-            .Select(tab => ToDisplay(item.Snapshot, tab, item.Stale))).ToArray();
-        var stale = tabs.Any(tab => tab.Stale);
-        var display = JsonSerializer.Serialize(tabs);
-        if (display != _lastDisplay)
+        var model = BarPresentation.Build(snapshots, _tracker, Settings.Current,
+            PendingOnly.IsChecked == true);
+        if (TabScroll.IsVisible)
         {
-            _lastDisplay = display;
-            TabsControl.ItemsSource = tabs;
+            var display = JsonSerializer.Serialize(model.Tabs);
+            if (display != _lastDisplay)
+            {
+                _lastDisplay = display;
+                TabsControl.ItemsSource = model.Tabs;
+            }
+        }
+        else if (_lastCounts != model.Counts)
+        {
+            var c = model.Counts;
+            var counters = new List<Counter>
+            {
+                new("#E5C07B", c.Waiting, UiText.Waiting),
+                new("#98C379", c.Working, UiText.Working),
+                new("#61AFEF", c.Idle, UiText.Idle)
+            };
+            if (c.Unread > 0) counters.Add(new("#D997EB", c.Unread, UiText.Unread));
+            if (c.Terminals > 0) counters.Add(new("#9099A8", c.Terminals, UiText.Terminal));
+            if (c.Stale > 0) counters.Add(new("#E58C83", c.Stale, UiText.Outdated));
+            Counters.ItemsSource = counters;
+            _lastCounts = c;
+        }
+        if (Expanded)
+        {
+            EmptyDetails.IsVisible = snapshots.Count > 0 && model.Details.Length == 0;
+            EmptyDetails.Text = PendingOnly.IsChecked == true ? UiText.NothingPending : UiText.NoAgents;
+            var content = JsonSerializer.Serialize(model.Details);
+            if (_lastDetails != content)
+            {
+                _lastDetails = content;
+                _visibleRows = model.Details;
+                Rows.ItemsSource = _visibleRows;
+            }
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            foreach (var row in _visibleRows) row.Tick(now);
         }
         if (DateTime.UtcNow < _messageUntil) return;
-        MessageText.IsVisible = tabs.Length == 0 || stale;
-        MessageText.Text = stale ? UiText.StatusOutdated :
-            snapshots.Any(item => item.Snapshot.Tabs.Count > 0) ? UiText.NoAgents : UiText.AwaitingStatus;
+        var stale = TabScroll.IsVisible && model.Counts.Stale > 0;
+        MessageText.IsVisible = stale || snapshots.Count == 0 || (TabScroll.IsVisible && model.Tabs.Length == 0);
+        MessageText.Text = stale ? UiText.StatusOutdated : snapshots.Count > 0 ? UiText.NoAgents : UiText.AwaitingStatus;
     }
-
-    private DisplayTab ToDisplay(StatusSnapshot snapshot, TabSnapshot tab, bool stale)
-    {
-        var interaction = Settings.Current.Interaction;
-        string Hint(string text, bool pane = false)
-        {
-            if (stale) return UiText.StatusOutdated;
-            if (!interaction.ClickToActivate) return text;
-            if (tab.TabId == null || string.IsNullOrEmpty(snapshot.SessionId)) return UiText.UpdateBridge;
-            return text + "\n" + UiText.Gesture(pane ? UiText.PaneHint : UiText.TabHint, interaction.Modifier);
-        }
-        var dots = tab.Panes.Select(pane => new DisplayDot(
-            stale ? InactiveColor : SafeColor(pane.Color), Hint(Label(pane.Status), pane.PaneId.HasValue), pane.PaneId)).ToArray();
-        if (dots.Length == 0) dots = [new DisplayDot(InactiveColor, Hint(UiText.AgentNotDetected), null)];
-        var title = string.IsNullOrWhiteSpace(tab.Title) ? UiText.Terminal : tab.Title;
-        return new DisplayTab($"{tab.Index}:", title, dots,
-            new ActivationTarget(snapshot.PublisherId, snapshot.SessionId, snapshot.WindowId, tab.TabId), stale, Hint(title));
-    }
-
-    private static string SafeColor(string color) =>
-        color.Length == 7 && color[0] == '#' && color.AsSpan(1).ToString().All(Uri.IsHexDigit)
-            ? color : InactiveColor;
-
-    private static string Label(string status) => status switch
-    {
-        "working" => UiText.Working, "idle" => UiText.Idle, "waiting" => UiText.Waiting, _ => UiText.AgentNotDetected
-    };
 
     private void SetInitialPosition()
     {
@@ -201,7 +242,26 @@ public partial class MainWindow : Window, IDisposable
     private void UpdateWidthLimit()
     {
         if ((Screens.ScreenFromPoint(Position) ?? Screens.Primary) is { } screen)
-            TabsControl.MaxWidth = Math.Max(200, screen.WorkingArea.Width / screen.Scaling - 155);
+        {
+            var width = screen.WorkingArea.Width / screen.Scaling;
+            var height = screen.WorkingArea.Height / screen.Scaling;
+            TabScroll.MaxWidth = Math.Clamp(width - 168, 120, 1050);
+            Counters.MaxWidth = Math.Max(100, width - 168);
+            MessageText.MaxWidth = Math.Min(420, width - 32);
+            ExpandedPanel.Width = Math.Min(352, width - 32);
+            DetailsScroll.MaxHeight = Math.Clamp(height - 170, 70, 358);
+        }
+    }
+
+    private void KeepOnScreen()
+    {
+        if (_dragging || Screens.ScreenFromPoint(Position) is not { } screen) return;
+        var bounds = screen.WorkingArea;
+        var x = bounds.Right - (int)Math.Ceiling(ClientSize.Width * screen.Scaling);
+        var y = bounds.Bottom - (int)Math.Ceiling(ClientSize.Height * screen.Scaling);
+        var point = new PixelPoint(Math.Clamp(Position.X, bounds.X, Math.Max(bounds.X, x)),
+            Math.Clamp(Position.Y, bounds.Y, Math.Max(bounds.Y, y)));
+        if (Position != point) Position = point;
     }
 
     private bool CanActivate(KeyModifiers keys) => Settings.Current.Interaction.CanActivate(keys switch
@@ -217,15 +277,22 @@ public partial class MainWindow : Window, IDisposable
     private ActivationTarget? HitTarget(Point point)
     {
         if (this.InputHitTest(point) is not Control hit) return null;
-        var tab = hit.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("tab"));
+        var ancestors = hit.GetSelfAndVisualAncestors().OfType<Border>();
+        if (ancestors.FirstOrDefault(b => b.Classes.Contains("detail"))?.DataContext is DetailRow row)
+            return row.Target;
+        var tab = ancestors.FirstOrDefault(b => b.Classes.Contains("tab"));
         if (tab?.DataContext is not DisplayTab display) return null;
         return display.Target with { PaneId = (hit.DataContext as DisplayDot)?.PaneId };
     }
+
+    private bool HitSummary(PointerEventArgs e) =>
+        Summary.IsVisible && new Rect(Summary.Bounds.Size).Contains(e.GetPosition(Summary));
 
     private void OnBarPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) return;
         var point = e.GetPosition(this);
+        _summaryPressed = HitSummary(e);
         _press = (point, CanActivate(e.KeyModifiers) ? HitTarget(point) : null);
         _dragging = false;
         e.Pointer.Capture(this);
@@ -236,7 +303,7 @@ public partial class MainWindow : Window, IDisposable
 
     private void OnBarMoved(object? sender, PointerEventArgs e)
     {
-        TabsControl.Classes.Set("ready", CanActivate(e.KeyModifiers) && _press == null);
+        Surface.Classes.Set("ready", CanActivate(e.KeyModifiers) && _press == null);
         if (_press is not { } press) return;
         var point = e.GetPosition(this);
         if (!_dragging && !Moved(point - press.Start)) return;
@@ -260,7 +327,9 @@ public partial class MainWindow : Window, IDisposable
         _dragging = false;
         e.Pointer.Capture(null);
         var point = e.GetPosition(this);
-        if (dragged || Moved(point - press.Start) || _activating || press.Target == null ||
+        if (dragged || Moved(point - press.Start)) return;
+        if (_summaryPressed && HitSummary(e)) { ToggleDetails(); return; }
+        if (_activating || press.Target == null ||
             !CanActivate(e.KeyModifiers) || HitTarget(point) != press.Target) return;
 
         _activating = true;

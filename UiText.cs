@@ -56,6 +56,27 @@ internal static class UiText
     public static string AccessError => Get();
     public static string NoAgents => Get();
 
+    public static string Layout => Get();
+    public static string Standard => Get();
+    public static string Compact => Get();
+    public static string Expanded => Get();
+    public static string Expand => Get();
+    public static string Collapse => Get();
+    public static string PendingOnly => Get();
+    public static string Pending => Get();
+    public static string NothingPending => Get();
+    public static string Unread => Get();
+    public static string FinishedAgo => Get();
+    public static string Agent => Get();
+    public static string Pane => Get();
+    public static string Window => Get();
+    public static string Outdated => Get();
+    public static string Others => Get();
+    public static string DurationDay => Get();
+    public static string DurationHour => Get();
+    public static string DurationMinute => Get();
+    public static string DurationSecond => Get();
+
     private static CultureInfo _culture = CultureInfo.CurrentUICulture;
 
     public static void SetLanguage(AppLanguage language) => _culture = language switch
