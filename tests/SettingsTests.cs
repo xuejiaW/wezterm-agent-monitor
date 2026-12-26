@@ -19,10 +19,14 @@ internal static class SettingsTests
                 }
                 UiText.SetLanguage(AppLanguage.Chinese);
                 Check(UiText.Settings == "设置", "explicit Chinese overrides system");
+                Check(UiText.AppTitle == "Agent Radar" && UiText.SettingsTitle == "Agent Radar 设置" &&
+                    UiText.FloatingBar == "悬浮栏", "Chinese product name and bar settings are distinct");
                 Check(UiText.StartAtLogin == "开机自启动" && UiText.LoginApproval.Contains("系统设置"),
                     "Chinese login controls");
                 UiText.SetLanguage(AppLanguage.English);
                 Check(UiText.Settings == "Settings", "explicit English overrides system");
+                Check(UiText.AppTitle == "Agent Radar" && UiText.SettingsTitle == "Agent Radar settings" &&
+                    UiText.FloatingBar == "Floating bar", "English product name and bar settings are distinct");
                 Check(UiText.StartAtLogin == "Start at login" && UiText.LoginApproval.Contains("System Settings"),
                     "English login controls");
             }

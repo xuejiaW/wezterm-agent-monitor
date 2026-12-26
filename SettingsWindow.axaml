@@ -4,7 +4,7 @@
         Width="860" Height="574" MinWidth="720" MinHeight="420"
         FontFamily="Microsoft YaHei UI, PingFang SC, Segoe UI"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Canvas}"
-        Foreground="{DynamicResource Ink}" FontSize="14" Icon="/Assets/Floating.png">
+        Foreground="{DynamicResource Ink}" FontSize="14" Icon="/Assets/RadarSmall.png">
     <Window.Resources>
         <DataTemplate x:Key="LightPreview">
             <Canvas Width="180" Height="90">
@@ -155,9 +155,12 @@
     <Grid ColumnDefinitions="198,*">
         <Border Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
             <Grid RowDefinitions="Auto,*,Auto" Margin="12,29,12,16">
-                <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0,0,24">
-                    <Image Source="/Assets/Floating.png" Width="32" Height="32" />
-                    <TextBlock Text="Floating" FontWeight="SemiBold" FontSize="18" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="10,0,0,22">
+                    <Image Source="/Assets/Radar.png" Width="38" Height="38" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Name="BrandName" FontWeight="SemiBold" FontSize="16" />
+                        <TextBlock Text="WezTerm" Foreground="{DynamicResource Secondary}" FontSize="12" />
+                    </StackPanel>
                 </StackPanel>
                 <ListBox Name="Navigation" Grid.Row="1" SelectedIndex="0" VerticalAlignment="Top">
                     <ListBoxItem>

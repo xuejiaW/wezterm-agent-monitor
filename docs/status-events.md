@@ -1,6 +1,6 @@
 # 状态来源与原生事件 / Status events
 
-Floating 默认使用 Agent Deck 和 Lua 终端特征。可在设置中关闭增强识别，保留原有 `status_for_pane` 回调。可选 Hook 只辅助已识别的分屏，不替代 Agent Deck。
+Agent Radar 默认使用 Agent Deck 和 Lua 终端特征。可在设置中关闭增强识别，保留原有 `status_for_pane` 回调。可选 Hook 只辅助已识别的分屏，不替代 Agent Deck。
 
 | 本机核对版本 / Local version | 登记事件 / Registered events |
 | --- | --- |

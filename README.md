@@ -1,8 +1,11 @@
-# WezTerm Agent Monitor
+# Agent Radar
 
 See which AI agents in WezTerm need your input while you work in another app.
 A floating bar appears when WezTerm is covered or minimized and hides
 when the terminal is visible again.
+
+WezTerm is the currently supported terminal. The executable and app bundle keep the
+`WezTermAgentMonitor` name so existing hooks and login items continue to work.
 
 [ä¸­æ–‡è¯´æ˜Ž](docs/ä¸­æ–‡è¯´æ˜Ž.md) Â· [License](LICENSE)
 

@@ -73,7 +73,7 @@ public partial class App : Application
             quit.Click += (_, _) => desktop.Shutdown();
             menu.Add(quit);
             // macOS tints template artwork for the current menu bar background.
-            var image = OperatingSystem.IsMacOS() ? "terminal.png" : "Floating.png";
+            var image = OperatingSystem.IsMacOS() ? "RadarTemplate.png" : "RadarSmall.png";
             using var icon = AssetLoader.Open(new Uri($"avares://WezTermAgentMonitor/Assets/{image}"));
             var tray = new TrayIcon
             {

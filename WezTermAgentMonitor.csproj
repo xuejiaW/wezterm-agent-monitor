@@ -2,7 +2,10 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <ApplicationIcon>Assets/Floating.ico</ApplicationIcon>
+    <ApplicationIcon>Assets/Radar.ico</ApplicationIcon>
+    <Product>Agent Radar</Product>
+    <AssemblyTitle>Agent Radar</AssemblyTitle>
+    <Description>Monitor AI agent activity in WezTerm.</Description>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -10,8 +13,9 @@
 
   <ItemGroup>
     <Compile Remove="tests\**\*.cs" />
-    <AvaloniaResource Include="Assets\terminal.png" />
-    <AvaloniaResource Include="Assets\Floating.png" />
+    <AvaloniaResource Include="Assets/Radar.png" />
+    <AvaloniaResource Include="Assets/RadarSmall.png" />
+    <AvaloniaResource Include="Assets/RadarTemplate.png" />
     <EmbeddedResource Update="Resources/UiText.resx" LogicalName="WezTermAgentMonitor.Resources.UiText.resources" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />

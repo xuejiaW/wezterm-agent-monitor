@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="AppTitle" xml:space="preserve"><value>WezTerm AI Agent 监视器</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>Agent Radar</value></data>
   <data name="AuthorizeAccessibility" xml:space="preserve"><value>授权辅助功能…</value></data>
   <data name="AccessibilityRequired" xml:space="preserve"><value>启用「辅助功能」可直接检测每个 WezTerm 窗口是否最小化。</value></data>
   <data name="ResetPosition" xml:space="preserve"><value>恢复左上角</value></data>
@@ -24,7 +24,7 @@
   <data name="FocusFailed" xml:space="preserve"><value>无法将目标窗口切换到前台</value></data>
   <data name="RequestFailed" xml:space="preserve"><value>无法发送跳转请求</value></data>
   <data name="Settings" xml:space="preserve"><value>设置</value></data>
-  <data name="SettingsTitle" xml:space="preserve"><value>WezTerm Agent Monitor 设置</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Agent Radar 设置</value></data>
   <data name="Language" xml:space="preserve"><value>界面语言</value></data>
   <data name="StartAtLogin" xml:space="preserve"><value>开机自启动</value></data>
   <data name="LoginHint" xml:space="preserve"><value>登录当前账户时自动启动悬浮栏，不会打开 WezTerm。</value></data>

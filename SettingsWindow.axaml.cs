@@ -41,6 +41,7 @@ public partial class SettingsWindow : Window
     private void Localize()
     {
         Title = UiText.SettingsTitle;
+        BrandName.Text = UiText.AppTitle;
         GeneralHeader.Text = GeneralNav.Text = UiText.General;
         ThemeLabel.Text = UiText.Theme;
         SystemTheme.Text = UiText.FollowSystem;

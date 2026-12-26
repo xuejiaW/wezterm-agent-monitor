@@ -34,7 +34,7 @@ internal static class Program
     {
         if (OperatingSystem.IsMacOS()) return new MacDesktopPlatform();
         if (OperatingSystem.IsWindows()) return new WindowsDesktopPlatform();
-        throw new PlatformNotSupportedException("WezTerm Agent Monitor supports Windows and macOS.");
+        throw new PlatformNotSupportedException("Agent Radar supports Windows and macOS.");
     }
 
     public static AppBuilder BuildAvaloniaApp() =>

@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="AppTitle" xml:space="preserve"><value>WezTerm Agent Monitor</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>Agent Radar</value></data>
   <data name="AuthorizeAccessibility" xml:space="preserve"><value>Grant Accessibility access…</value></data>
   <data name="AccessibilityRequired" xml:space="preserve"><value>Accessibility access lets the monitor detect minimized WezTerm windows.</value></data>
   <data name="ResetPosition" xml:space="preserve"><value>Move to top left</value></data>
@@ -24,7 +24,7 @@
   <data name="FocusFailed" xml:space="preserve"><value>Cannot bring the window to the front</value></data>
   <data name="RequestFailed" xml:space="preserve"><value>Could not send the request</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="SettingsTitle" xml:space="preserve"><value>WezTerm Agent Monitor settings</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Agent Radar settings</value></data>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="FollowSystem" xml:space="preserve"><value>System default</value></data>
   <data name="Interaction" xml:space="preserve"><value>Interaction</value></data>
