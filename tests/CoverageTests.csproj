@@ -14,6 +14,7 @@
     <Compile Include="../AppSettings.cs" Link="AppSettings.cs" />
     <Compile Include="../SettingsService.cs" Link="SettingsService.cs" />
     <Compile Include="../ActivationService.cs" Link="ActivationService.cs" />
+    <Compile Include="../PaneActivity.cs" Link="PaneActivity.cs" />
     <Compile Include="../SnapshotStore.cs" Link="SnapshotStore.cs" />
   </ItemGroup>
 </Project>

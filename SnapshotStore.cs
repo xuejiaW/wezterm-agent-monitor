@@ -9,6 +9,8 @@ internal sealed class StatusSnapshot
     [JsonPropertyName("listener_id")] public string ListenerId { get; set; } = "";
     [JsonPropertyName("publisher_id")] public string PublisherId { get; set; } = "";
     [JsonPropertyName("session_id")] public string SessionId { get; set; } = "";
+    [JsonPropertyName("workspace")] public string Workspace { get; set; } = "";
+    [JsonPropertyName("viewed_pane_id")] public int? ViewedPaneId { get; set; }
     [JsonPropertyName("window_id")] public int WindowId { get; set; }
     [JsonPropertyName("updated_at")] public long UpdatedAt { get; set; }
     [JsonPropertyName("tabs")] public List<TabSnapshot> Tabs { get; set; } = [];
@@ -24,6 +26,7 @@ internal sealed class TabSnapshot
 
 internal sealed class PaneSnapshot
 {
+    [JsonPropertyName("agent_type")] public string? AgentType { get; set; }
     [JsonPropertyName("pane_id")] public int? PaneId { get; set; }
     [JsonPropertyName("status")] public string Status { get; set; } = "inactive";
     [JsonPropertyName("color")] public string Color { get; set; } = "#5c6370";
@@ -35,8 +38,8 @@ internal sealed record DisplayTab(string IndexLabel, string Title, IReadOnlyList
 
 internal sealed class SnapshotStore(string dataDirectory)
 {
-    private const int StaleAfterSeconds = 5;
-    private const int ExpireAfterSeconds = 30;
+    internal const int StaleAfterSeconds = 5;
+    internal const int ExpireAfterSeconds = 30;
     private readonly string _listenerPath = Path.Combine(dataDirectory, "listener.txt");
     private readonly string _listenerId = Guid.NewGuid().ToString("N");
     private Dictionary<string, CachedSnapshot> _files = new(StringComparer.Ordinal);

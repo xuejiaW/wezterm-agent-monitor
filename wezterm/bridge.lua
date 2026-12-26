@@ -42,9 +42,17 @@ local function write_snapshot(path, payload, listener)
   return false
 end
 
+-- Never infer that the user saw a pane merely because its tab is active.
+local function viewed_pane(window)
+  if window:get_workspace() ~= wezterm.mux.get_active_workspace() then return end
+  local gui = window:gui_window()
+  if gui and gui:is_focused() then return window:active_tab():active_pane():pane_id() end
+end
+
 local function publish_window(window, now, listener, agent_deck, effective_status, status_color, refresh)
   local window_id = window:window_id()
   if last_write[window_id] == now then return end
+  local ok, viewed = pcall(viewed_pane, window)
   local tabs = {}
   for index, tab in ipairs(window:tabs()) do
     local title = tab:get_title()
@@ -59,7 +67,8 @@ local function publish_window(window, now, listener, agent_deck, effective_statu
       local state = agent_deck.get_agent_state(pane_id)
       if state then
         local status = effective_status(pane_id, state)
-        table.insert(panes, { pane_id = pane_id, status = status, color = status_color(status) })
+        table.insert(panes, { pane_id = pane_id, agent_type = state.agent_type,
+          status = status, color = status_color(status) })
       end
     end
     if #panes == 0 then table.insert(panes, { status = 'inactive', color = status_color('inactive') }) end
@@ -71,6 +80,8 @@ local function publish_window(window, now, listener, agent_deck, effective_statu
     publisher_id = publisher_id,
     session_id = session_id,
     window_id = window_id,
+    workspace = window:get_workspace(),
+    viewed_pane_id = ok and viewed or nil,
     updated_at = now,
     tabs = tabs,
   })

@@ -14,6 +14,7 @@ public partial class MainWindow : Window, IDisposable
     private const string InactiveColor = "#5c6370";
     private readonly IDesktopPlatform _platform;
     private readonly SnapshotStore _store;
+    private readonly PaneTracker _tracker = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly string _positionPath;
     private readonly ActivationService _activation;
@@ -93,6 +94,7 @@ public partial class MainWindow : Window, IDisposable
         {
             _store.Heartbeat(now);
             snapshots = _store.Read(now);
+            _tracker.Observe(snapshots, new DateTimeOffset(now).ToUnixTimeSeconds());
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
