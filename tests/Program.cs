@@ -1,5 +1,11 @@
 using WezTermAgentMonitor;
 
+if (args is ["--forward-sample", var directory, var agent])
+{
+    AgentInbox.Forward(directory, agent);
+    return;
+}
+
 var terminal = new DesktopWindow(true, true, false, false, false, new PixelRect(100, 100, 500, 500));
 var overlapping = new DesktopWindow(false, true, false, false, false, new PixelRect(450, 200, 800, 600));
 var separate = overlapping with { Bounds = new PixelRect(600, 100, 900, 500) };
@@ -51,6 +57,7 @@ SettingsTests.Run();
 PaneActivityTests.Run();
 BarPresentationTests.Run();
 AgentEventTests.Run();
+await AgentEventTests.CheckPipeAsync();
 
 if (OperatingSystem.IsWindows())
     Console.WriteLine($"Current desktop: show = {WindowsCoverageMonitor.ShouldShow()}");

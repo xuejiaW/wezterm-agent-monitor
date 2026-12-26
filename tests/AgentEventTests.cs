@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WezTermAgentMonitor;
@@ -112,6 +113,51 @@ internal static class AgentEventTests
         Apply(3730300);
         Check(!pane.FromHook && resolver.LastMatched("codex") == null, "removing hooks clears waits and delivery status");
         CheckConfig();
+    }
+
+    public static async Task CheckPipeAsync()
+    {
+        var root = Directory.CreateTempSubdirectory("wam-hook-pipe-");
+        var inbox = new AgentInbox();
+        var listener = Guid.NewGuid().ToString("N");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var listening = inbox.ListenAsync(listener, timeout.Token);
+        try
+        {
+            foreach (var agent in new[] { "codex", "claude" })
+            {
+                File.WriteAllText(Path.Combine(root.FullName, "listener.txt"),
+                    $"{DateTimeOffset.UtcNow.ToUnixTimeSeconds()} {listener}");
+                var start = new ProcessStartInfo(Environment.ProcessPath!)
+                {
+                    UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+                    RedirectStandardOutput = true, RedirectStandardError = true
+                };
+                if (Path.GetFileNameWithoutExtension(start.FileName) == "dotnet")
+                    start.ArgumentList.Add(typeof(AgentEventTests).Assembly.Location);
+                foreach (var arg in new[] { "--forward-sample", root.FullName, agent }) start.ArgumentList.Add(arg);
+                start.Environment["WEZTERM_PANE"] = "7";
+                start.Environment["WEZTERM_UNIX_SOCKET"] = "/tmp/gui-sock-123";
+                using var child = Process.Start(start)!;
+                await child.StandardInput.WriteLineAsync(
+                    """{"session_id":"test","hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":"private"}}""");
+                child.StandardInput.Close();
+                await child.WaitForExitAsync(timeout.Token);
+                Check(child.ExitCode == 0 && child.StandardOutput.ReadToEnd() == "" &&
+                    child.StandardError.ReadToEnd() == "", agent + " hook exits silently");
+                AgentEvent? received;
+                while ((received = inbox.Drain().SingleOrDefault()) == null) await Task.Delay(10, timeout.Token);
+                Check(received is { Publisher: "123", Pane: 7, Kind: EventKind.Approval } &&
+                    received.Agent == agent && !JsonSerializer.Serialize(received).Contains("private"),
+                    agent + " isolated stdin to local pipe");
+            }
+        }
+        finally
+        {
+            timeout.Cancel();
+            await listening;
+            root.Delete(recursive: true);
+        }
     }
 
     private static void CheckConfig()
