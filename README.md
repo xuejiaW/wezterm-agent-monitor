@@ -24,9 +24,9 @@ tray on Windows or the menu bar on macOS to reset it to the top left.
 
 ## Get started
 
-1. Download the artifact for Windows x64, Apple Silicon (`osx-arm64`) or Intel Mac (`osx-x64`) from the latest successful [desktop build](https://github.com/xuejiaW/wezterm-agent-monitor/actions/workflows/build.yml). Sign in to GitHub and extract both ZIP layers.
+1. Download the artifact for Windows x64 or Apple Silicon (`osx-arm64`) from the latest successful [desktop build](https://github.com/xuejiaW/wezterm-agent-monitor/actions/workflows/build.yml). Sign in to GitHub and extract both ZIP layers.
 2. Configure the [Lua bridge](wezterm/README.md) in your existing WezTerm Agent Deck setup. Tab titles and agent states stay on your computer.
-3. Start `WezTermAgentMonitor.exe` or `WezTermAgentMonitor.app`. macOS 15 or later is required. Mac builds are ad hoc signed and have no Apple notarization. The interface is in Chinese.
+3. Start `WezTermAgentMonitor.exe` or `WezTermAgentMonitor.app`. Mac builds require Apple Silicon and macOS 15 or later. Mac builds are ad hoc signed and have no Apple notarization. The interface is in Chinese.
 
 Existing bridges keep working because the app still uses the original `WezTermStatusFloat` data directory. Quit the old app before starting the new one.
 
@@ -40,7 +40,7 @@ On Windows, run the following command from the repository root.
 dotnet publish WezTermAgentMonitor.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
 ```
 
-On macOS, run `./macos/build.sh` to install the app in `~/Applications`. Pass `osx-arm64` or `osx-x64` to select an architecture explicitly.
+On macOS, run `./macos/build.sh` to install the app in `~/Applications`.
 
 ## License
 

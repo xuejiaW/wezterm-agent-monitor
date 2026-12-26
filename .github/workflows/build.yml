@@ -16,10 +16,6 @@ jobs:
           - rid: win-x64
             runner: windows-latest
           - rid: osx-arm64
-            arch: arm64
-            runner: macos-15
-          - rid: osx-x64
-            arch: x86_64
             runner: macos-15
     runs-on: ${{ matrix.runner }}
     steps:
@@ -39,10 +35,10 @@ jobs:
       - name: Package macOS
         if: runner.os == 'macOS'
         run: |
-          ./macos/build.sh ${{ matrix.rid }}
+          ./macos/build.sh
           app="$HOME/Applications/WezTermAgentMonitor.app"
           codesign --verify --strict "$app"
-          lipo "$app/Contents/MacOS/WezTermAgentMonitor" -verify_arch "${{ matrix.arch }}"
+          lipo "$app/Contents/MacOS/WezTermAgentMonitor" -verify_arch arm64
           mkdir package
           ditto "$app" package/WezTermAgentMonitor.app
           cp -R wezterm package/
