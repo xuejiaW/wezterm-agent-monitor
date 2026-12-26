@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>WezTerm AI Agent 监视器</value></data>
+  <data name="AuthorizeAccessibility" xml:space="preserve"><value>授权辅助功能…</value></data>
+  <data name="AccessibilityRequired" xml:space="preserve"><value>启用「辅助功能」可直接检测每个 WezTerm 窗口是否最小化。</value></data>
+  <data name="ResetPosition" xml:space="preserve"><value>恢复左上角</value></data>
+  <data name="Exit" xml:space="preserve"><value>退出</value></data>
+  <data name="AwaitingStatus" xml:space="preserve"><value>等待 WezTerm 状态</value></data>
+  <data name="StatusOutdated" xml:space="preserve"><value>状态未更新</value></data>
+  <data name="AgentNotDetected" xml:space="preserve"><value>未检测到 Agent</value></data>
+  <data name="Terminal" xml:space="preserve"><value>终端</value></data>
+  <data name="Working" xml:space="preserve"><value>工作中</value></data>
+  <data name="Idle" xml:space="preserve"><value>空闲</value></data>
+  <data name="Waiting" xml:space="preserve"><value>等待输入</value></data>
+</root>

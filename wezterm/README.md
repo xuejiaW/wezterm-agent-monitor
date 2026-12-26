@@ -1,0 +1,26 @@
+# WezTerm Agent Deck bridge / 连接 WezTerm
+
+Copy `bridge.lua` beside your WezTerm configuration file. Add this code after configuring [WezTerm Agent Deck](https://github.com/Eric162/wezterm-agent-deck). Use your existing plugin variable in place of `agent_deck`.
+
+将 `bridge.lua` 放到 WezTerm 配置文件所在目录。在 Agent Deck 初始化后加入以下代码，`agent_deck` 对应现有插件变量。
+
+```lua
+local monitor = dofile(wezterm.config_dir .. '/bridge.lua')
+local function status_for_pane(_, state)
+  return state.status or 'inactive'
+end
+
+if wezterm.target_triple:find('apple-darwin', 1, true) then
+  monitor.start(agent_deck, nil, status_for_pane, agent_deck.get_status_color)
+else
+  wezterm.on('update-status', function(window)
+    monitor.publish(window, agent_deck, status_for_pane, agent_deck.get_status_color)
+  end)
+end
+```
+
+If you already have an `update-status` handler, put the Windows publish call inside it. On macOS, the timer keeps polling minimized windows. Avoid loading the bridge twice. To customize status detection, replace `status_for_pane` and supply a pane refresh function in place of `nil`.
+
+已有 `update-status` 回调时，将 Windows 的发布调用放在该回调内即可。macOS 使用定时器，最小化后也会更新。请勿重复加载桥接。若已有自定义状态逻辑，可将 `status_for_pane` 换成自己的判断函数，并将 `nil` 换成刷新单个窗格状态的函数。
+
+启动监视器后，检查本地 `WezTermStatusFloat` 数据目录中的 `listener.txt` 和 `window-*.json`。关闭监视器几秒后桥接会停止写入。快照包含标签标题和各窗格状态，请勿上传。

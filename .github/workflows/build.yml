@@ -1,0 +1,54 @@
+name: Desktop builds
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            runner: windows-latest
+          - rid: osx-arm64
+            arch: arm64
+            runner: macos-15
+          - rid: osx-x64
+            arch: x86_64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test coverage detection and snapshots
+        run: dotnet run --project tests/CoverageTests.csproj -c Release
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet publish WezTermAgentMonitor.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive dist/WezTermAgentMonitor.exe,wezterm WezTermAgentMonitor-win-x64.zip
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        run: |
+          ./macos/build.sh ${{ matrix.rid }}
+          app="$HOME/Applications/WezTermAgentMonitor.app"
+          codesign --verify --strict "$app"
+          lipo -verify_arch "${{ matrix.arch }}" "$app/Contents/MacOS/WezTermAgentMonitor"
+          mkdir package
+          ditto "$app" package/WezTermAgentMonitor.app
+          cp -R wezterm package/
+          ditto -c -k --sequesterRsrc package WezTermAgentMonitor-${{ matrix.rid }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WezTermAgentMonitor-${{ matrix.rid }}
+          path: WezTermAgentMonitor-${{ matrix.rid }}.zip
+          if-no-files-found: error
