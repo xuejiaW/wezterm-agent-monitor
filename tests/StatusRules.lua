@@ -2,6 +2,9 @@
 local wezterm = require 'wezterm'
 local bridge = dofile(wezterm.config_dir .. '/../wezterm/bridge.lua')
 local samples = {
+  { 'codex', 'Task', 'Allow command?\nEsc to cancel\n›', 'idle' },
+  { 'claude', 'Task', 'Question 1/2\nEnter to select\n❯', 'idle' },
+  { 'claude', 'Task', 'Do you want to proceed?\nYes, allow\nEsc to cancel', 'approval' },
   { 'codex', '⠇ Task', '›', 'working' },
   { 'codex', 'Task', 'Waiting for background terminal', 'working' },
   { 'codex', 'Task', 'Would you like to run the following command?\n1. Yes\nEsc to cancel', 'approval' },

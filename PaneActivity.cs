@@ -1,6 +1,8 @@
 namespace WezTermAgentMonitor;
 
 // Pane IDs are unique within one mux session, even when a pane moves to another tab or window.
+internal readonly record struct PaneKey(string Publisher, string Session, int Pane, string? Agent);
+
 internal sealed record PaneActivity(string Status, long Since, long Observed, long? Finished, long? Viewed)
 {
     public bool Unread => Finished.HasValue && (Viewed == null || Viewed < Finished);
@@ -8,11 +10,10 @@ internal sealed record PaneActivity(string Status, long Since, long Observed, lo
 
 internal sealed class PaneTracker
 {
-    private readonly record struct Key(string Publisher, string Session, int Pane, string? Agent);
-    private readonly Dictionary<Key, PaneActivity> _history = [];
+    private readonly Dictionary<PaneKey, PaneActivity> _history = [];
 
     public PaneActivity? Get(StatusSnapshot snapshot, PaneSnapshot pane) =>
-        pane.PaneId is int id ? _history.GetValueOrDefault(new Key(snapshot.PublisherId, snapshot.SessionId, id, pane.AgentType)) : null;
+        pane.PaneId is int id ? _history.GetValueOrDefault(new PaneKey(snapshot.PublisherId, snapshot.SessionId, id, pane.AgentType)) : null;
 
     public void Observe(IReadOnlyList<(StatusSnapshot Snapshot, bool Stale)> snapshots, long now)
     {
@@ -23,7 +24,7 @@ internal sealed class PaneTracker
             foreach (var pane in snapshot.Tabs.SelectMany(t => t.Panes))
             {
                 if (pane.PaneId is not int id) continue;
-                var key = new Key(snapshot.PublisherId, snapshot.SessionId, id, pane.AgentType);
+                var key = new PaneKey(snapshot.PublisherId, snapshot.SessionId, id, pane.AgentType);
                 var last = _history.GetValueOrDefault(key);
                 if (last != null && (last.Observed > at || last.Observed == at && last.Status == pane.Status)) continue;
                 if (last != null && at - last.Observed > SnapshotStore.ExpireAfterSeconds) last = null;

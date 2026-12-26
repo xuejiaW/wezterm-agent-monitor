@@ -2,8 +2,7 @@ namespace WezTermAgentMonitor;
 
 internal sealed class StatusResolver
 {
-    private readonly record struct Target(string Publisher, string Bridge, int Pane, string Agent);
-    private readonly Dictionary<Target, TurnState> _turns = [];
+    private readonly Dictionary<PaneKey, TurnState> _turns = [];
     private readonly Dictionary<string, DateTimeOffset> _lastMatched = [];
 
     public DateTimeOffset? LastMatched(string agent) =>
@@ -20,8 +19,9 @@ internal sealed class StatusResolver
     private sealed class TurnState
     {
         private readonly List<AgentEvent> _pending = [];
-        public AgentEvent? Last { get; private set; }
-        public bool HasPending => _pending.Count > 0;
+        private AgentEvent? Last { get; set; }
+        public bool Expired(long now) =>
+            now - Last!.At > (_pending.Count == 0 ? 120_000 : 3_600_000);
         public AgentEvent Display => _pending.FirstOrDefault(e => e.Kind == EventKind.Approval)
             ?? _pending.FirstOrDefault() ?? Last!;
 
@@ -45,7 +45,7 @@ internal sealed class StatusResolver
         {
             if (Last is { } last)
             {
-                if (next.At < last.At) return;
+                if (next == last || next.At < last.At) return;
                 if (next.Kind == EventKind.Start)
                 {
                     if (next.Session == last.Session && next.Turn != null && next.Turn == last.Turn) return;
@@ -82,16 +82,19 @@ internal sealed class StatusResolver
     public void Apply(IReadOnlyList<(StatusSnapshot Snapshot, bool Stale)> snapshots,
         IEnumerable<AgentEvent> events, long now, bool refine)
     {
-        var targets = new Dictionary<Target, PaneSnapshot>();
+        var targets = new Dictionary<PaneKey, PaneSnapshot?>();
         foreach (var (window, stale) in snapshots)
         {
             foreach (var pane in window.Tabs.SelectMany(tab => tab.Panes))
             {
                 pane.Resolved = null;
                 pane.FromHook = false;
-                if (stale || pane.PaneId is not int id || string.IsNullOrEmpty(window.SessionId) ||
+                if (stale || pane.PaneId is not int id || string.IsNullOrEmpty(window.PublisherId) ||
+                    string.IsNullOrEmpty(window.SessionId) ||
                     pane.AgentType is not ("codex" or "claude")) continue;
-                targets[new Target(window.PublisherId, window.SessionId, id, pane.AgentType)] = pane;
+                var target = new PaneKey(window.PublisherId, window.SessionId, id, pane.AgentType);
+                // During a pane move the old and new window can overlap for a heartbeat.
+                if (!targets.TryAdd(target, pane)) targets[target] = null;
                 if (refine && pane.Signal is "working" or "idle" or "approval" or "question")
                 {
                     // A plain prompt can remain visible throughout a running task.
@@ -101,7 +104,7 @@ internal sealed class StatusResolver
         }
 
         foreach (var (key, turn) in _turns)
-            if (!targets.ContainsKey(key) || (!turn.HasPending && now - turn.Last!.At > 120_000))
+            if (targets.GetValueOrDefault(key) == null || turn.Expired(now))
                 _turns.Remove(key);
 
         foreach (var signal in events.OrderBy(e => e.At))
@@ -110,7 +113,7 @@ internal sealed class StatusResolver
                 string.IsNullOrEmpty(signal.Session)) continue;
             var matches = targets.Keys.Where(k => k.Publisher == signal.Publisher &&
                 k.Pane == signal.Pane && k.Agent == signal.Agent).Take(2).ToArray();
-            if (matches.Length != 1) continue;
+            if (matches.Length != 1 || targets[matches[0]] == null) continue;
             var key = matches[0];
             _lastMatched[signal.Agent] = DateTimeOffset.FromUnixTimeMilliseconds(now);
             if (!_turns.TryGetValue(key, out var turn)) _turns[key] = turn = new TurnState();
@@ -120,7 +123,7 @@ internal sealed class StatusResolver
         foreach (var (key, turn) in _turns)
         {
             var signal = turn.Display;
-            var pane = targets[key];
+            var pane = targets[key]!;
             var age = now - signal.At;
             var status = signal.Kind switch
             {

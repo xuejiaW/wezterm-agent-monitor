@@ -112,6 +112,11 @@ internal static class AgentEventTests
         resolver.ForgetAgent("codex");
         Apply(3730300);
         Check(!pane.FromHook && resolver.LastMatched("codex") == null, "removing hooks clears waits and delivery status");
+        resolver.Apply([(window, false), (Window("101", peer), false)], [first with { At = 3730400 }], 3730400, true);
+        Check(!peer.FromHook && !pane.FromHook, "overlapping snapshots cannot route an event by read order");
+        Apply(3730500, first with { At = 3730500 });
+        Apply(7330501);
+        Check(!pane.FromHook, "missing end event eventually releases a live pane");
         CheckConfig();
     }
 

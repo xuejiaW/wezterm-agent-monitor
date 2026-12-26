@@ -59,11 +59,14 @@ function M.classify(agent, title, text)
   end
   local recent = table.concat(lines, '\n', math.max(1, #lines - 9))
   local footer = table.concat(lines, '\n', math.max(1, #lines - 3))
+  -- A new empty prompt supersedes dialog text left just above it.
+  local prompt = lines[#lines] == '›' or lines[#lines] == '❯'
   local choice = footer:find('esc to cancel', 1, true) or footer:find('esc to deny', 1, true)
       or footer:find('enter to select', 1, true) or footer:find('enter to confirm', 1, true)
   local approve = recent:find('would you like to run', 1, true) or recent:find('allow command?', 1, true)
       or recent:find('yes, and don', 1, true) or recent:find('yes, allow', 1, true)
       or recent:find('do you want to proceed?', 1, true)
+  if prompt then choice = nil end
   if choice and approve then return 'approval' end
   if choice and (recent:find('type your own answer', 1, true) or recent:find('question %d+/%d+')
       or recent:find('enter to submit answer', 1, true)) then return 'question' end
@@ -79,8 +82,7 @@ function M.classify(agent, title, text)
   end
   if footer:find('esc to interrupt', 1, true) or footer:find('waiting for background terminal', 1, true)
       or footer:find('%d+%s+tasks?%s*%([^%)]-in progress') then return 'working' end
-  if not choice and (footer:match('^›%s*$') or footer:match('\n›%s*$')
-      or footer:match('^❯%s*$') or footer:match('\n❯%s*$')) then return 'idle' end
+  if prompt then return 'idle' end
 end
 
 local function pane_signal(pane, agent)
