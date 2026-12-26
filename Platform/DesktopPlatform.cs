@@ -67,6 +67,13 @@ internal sealed class MacDesktopPlatform : IDesktopPlatform
 
 internal sealed class WindowsDesktopPlatform : IDesktopPlatform
 {
+    // Match System.AppUserModel.ID on the Start menu shortcut. Keep this stable
+    // across updates, independently of the executable name and installation path.
+    private const string AppUserModelId = "XuejiaW.AgentRadar";
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+
     public string DataDirectory { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "WezTermStatusFloat");
@@ -74,7 +81,14 @@ internal sealed class WindowsDesktopPlatform : IDesktopPlatform
     public IDisposable? TryAcquireInstance()
     {
         var instance = new Mutex(true, @"Local\WezTermStatusFloat", out var createdNew);
-        if (createdNew) return instance;
+        if (createdNew)
+        {
+            // Set the identity before Avalonia creates any windows. Hook helpers
+            // exit before this point and never join the desktop taskbar group.
+            var result = SetCurrentProcessExplicitAppUserModelID(AppUserModelId);
+            if (result < 0) Trace.WriteLine($"Could not set taskbar identity: 0x{result:X8}");
+            return instance;
+        }
         instance.Dispose();
         return null;
     }
